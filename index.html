@@ -1,0 +1,3550 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ParentWatch Pro — Student Monitoring System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<style>
+/* ===== DESIGN TOKENS ===== */
+:root {
+  --navy: #0A1628;
+  --navy-mid: #1B2B4B;
+  --navy-light: #243B63;
+  --gold: #C8A84B;
+  --gold-light: #E8C96A;
+  --gold-pale: #F5EDD4;
+  --white: #FFFFFF;
+  --off-white: #F7F8FC;
+  --gray-50: #F0F2F7;
+  --gray-100: #DDE1ED;
+  --gray-200: #B8BFCF;
+  --gray-400: #7A849A;
+  --gray-600: #4A5568;
+  --gray-800: #1A202C;
+  --red: #DC2626;
+  --red-light: #FEE2E2;
+  --red-mid: #EF4444;
+  --orange: #EA580C;
+  --orange-light: #FED7AA;
+  --green: #16A34A;
+  --green-light: #DCFCE7;
+  --blue: #2563EB;
+  --blue-light: #DBEAFE;
+  --amber: #D97706;
+  --amber-light: #FEF3C7;
+
+  --bg-primary: #F7F8FC;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #FFFFFF;
+  --text-primary: #0A1628;
+  --text-secondary: #4A5568;
+  --text-muted: #7A849A;
+  --border: #DDE1ED;
+  --border-strong: #B8BFCF;
+  --shadow-sm: 0 1px 3px rgba(10,22,40,0.06), 0 1px 2px rgba(10,22,40,0.04);
+  --shadow-md: 0 4px 16px rgba(10,22,40,0.08), 0 2px 8px rgba(10,22,40,0.04);
+  --shadow-lg: 0 8px 32px rgba(10,22,40,0.12), 0 4px 16px rgba(10,22,40,0.06);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'DM Sans', -apple-system, sans-serif;
+  --font-mono: 'DM Mono', monospace;
+  --nav-h: 68px;
+  --transition: 0.2s cubic-bezier(0.4,0,0.2,1);
+}
+
+[data-theme="dark"] {
+  --bg-primary: #080E1C;
+  --bg-surface: #0F1A2E;
+  --bg-elevated: #162035;
+  --text-primary: #F0F4FF;
+  --text-secondary: #A0AABB;
+  --text-muted: #627090;
+  --border: #1E2D45;
+  --border-strong: #2A3D5A;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.5);
+  --gold-pale: #2A1F08;
+  --red-light: #2D0A0A;
+  --green-light: #0A1F10;
+  --blue-light: #0A1525;
+  --orange-light: #1F0D00;
+  --amber-light: #1F1400;
+  --off-white: #0F1A2E;
+  --gray-50: #162035;
+}
+
+/* ===== RESET ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 15px;
+  line-height: 1.6;
+  transition: background var(--transition), color var(--transition);
+  min-height: 100vh;
+}
+img { max-width: 100%; }
+a { text-decoration: none; color: inherit; }
+button { cursor: pointer; font-family: var(--font-body); }
+input, select, textarea { font-family: var(--font-body); }
+ul, ol { list-style: none; }
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-primary); }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+
+/* ===== NAV ===== */
+.navbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  height: var(--nav-h);
+  background: var(--navy);
+  display: flex; align-items: center;
+  padding: 0 2rem;
+  gap: 2rem;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+}
+.nav-brand {
+  display: flex; align-items: center; gap: 10px;
+  flex-shrink: 0;
+}
+.nav-logo {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 16px; color: var(--navy);
+}
+.nav-title {
+  font-family: var(--font-display);
+  font-size: 1.1rem; color: var(--white);
+  line-height: 1.2;
+}
+.nav-subtitle { font-size: 10px; color: var(--gold); letter-spacing: 0.08em; text-transform: uppercase; }
+.nav-links {
+  display: flex; gap: 4px;
+  flex: 1;
+  overflow-x: auto;
+}
+.nav-link {
+  padding: 7px 14px; border-radius: var(--radius-sm);
+  color: rgba(255,255,255,0.75);
+  font-size: 13px; font-weight: 500;
+  white-space: nowrap;
+  background: none; border: none;
+  transition: all var(--transition);
+}
+.nav-link:hover, .nav-link.active {
+  background: rgba(255,255,255,0.12);
+  color: var(--white);
+}
+.nav-link.active { background: var(--gold); color: var(--navy); }
+.nav-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+.btn-theme {
+  width: 36px; height: 36px;
+  border-radius: 50%; border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.08);
+  color: var(--white); font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all var(--transition);
+}
+.btn-theme:hover { background: rgba(255,255,255,0.18); }
+.nav-time {
+  font-family: var(--font-mono);
+  font-size: 12px; color: var(--gold);
+  padding: 6px 10px;
+  background: rgba(200,168,75,0.1);
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(200,168,75,0.2);
+}
+
+/* ===== PAGES ===== */
+.page { display: none; padding-top: var(--nav-h); min-height: 100vh; }
+.page.active { display: block; }
+
+/* ===== HERO ===== */
+.hero {
+  background: var(--navy);
+  padding: 5rem 2rem 4rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(200,168,75,0.12), transparent),
+              radial-gradient(ellipse 60% 80% at 0% 100%, rgba(37,99,235,0.08), transparent),
+              radial-gradient(ellipse 60% 80% at 100% 100%, rgba(220,38,38,0.06), transparent);
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(200,168,75,0.15);
+  border: 1px solid rgba(200,168,75,0.3);
+  border-radius: 100px;
+  padding: 6px 14px; margin-bottom: 1.5rem;
+  font-size: 12px; color: var(--gold);
+  font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+  position: relative;
+}
+.hero-badge span { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.3)} }
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+  color: var(--white); line-height: 1.15;
+  margin-bottom: 1.2rem; position: relative;
+}
+.hero h1 em { color: var(--gold); font-style: normal; }
+.hero p {
+  font-size: 1.1rem; color: rgba(255,255,255,0.7);
+  max-width: 600px; margin: 0 auto 2rem;
+  position: relative;
+}
+.hero-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; position: relative; }
+.btn { padding: 11px 24px; border-radius: var(--radius-md); font-weight: 600; font-size: 14px; border: none; transition: all var(--transition); display: inline-flex; align-items: center; gap: 8px; }
+.btn-gold { background: var(--gold); color: var(--navy); }
+.btn-gold:hover { background: var(--gold-light); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(200,168,75,0.35); }
+.btn-outline { background: transparent; color: var(--white); border: 1.5px solid rgba(255,255,255,0.25); }
+.btn-outline:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.5); }
+.btn-primary { background: var(--blue); color: var(--white); }
+.btn-primary:hover { background: #1d4ed8; transform: translateY(-1px); }
+.btn-danger { background: var(--red); color: var(--white); }
+.btn-success { background: var(--green); color: var(--white); }
+.btn-sm { padding: 7px 14px; font-size: 13px; }
+
+/* Hero stats */
+.hero-stats {
+  display: flex; justify-content: center; gap: 2rem;
+  margin-top: 3rem; padding-top: 2rem;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  position: relative; flex-wrap: wrap;
+}
+.hero-stat { text-align: center; }
+.hero-stat-num { font-family: var(--font-display); font-size: 2rem; color: var(--gold); font-weight: 700; }
+.hero-stat-lbl { font-size: 12px; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.08em; }
+
+/* ===== MOTIVATION BANNER ===== */
+.motivation-banner {
+  background: linear-gradient(135deg, var(--navy-mid) 0%, #1a3060 50%, var(--navy-mid) 100%);
+  padding: 1.2rem 2rem;
+  text-align: center;
+  border-bottom: 2px solid var(--gold);
+}
+.motivation-text {
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-style: italic;
+  transition: opacity 0.5s;
+}
+
+/* ===== SECTION LAYOUT ===== */
+.section { padding: 3rem 2rem; max-width: 1400px; margin: 0 auto; }
+.section-sm { padding: 2rem 2rem; max-width: 1400px; margin: 0 auto; }
+.section-hd { margin-bottom: 2rem; }
+.section-hd h2 { font-family: var(--font-display); font-size: 1.8rem; color: var(--text-primary); }
+.section-hd p { color: var(--text-secondary); margin-top: 4px; }
+.section-hd-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+
+/* ===== STAT CARDS ===== */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+.stat-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.3rem 1.4rem;
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition);
+  position: relative; overflow: hidden;
+}
+.stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.stat-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.stat-card.gold::before { background: var(--gold); }
+.stat-card.blue::before { background: var(--blue); }
+.stat-card.green::before { background: var(--green); }
+.stat-card.red::before { background: var(--red); }
+.stat-card.orange::before { background: var(--orange); }
+.stat-card.purple::before { background: #7c3aed; }
+.stat-icon {
+  width: 40px; height: 40px; border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; margin-bottom: 12px;
+}
+.stat-icon.gold { background: var(--gold-pale); color: var(--gold); }
+.stat-icon.blue { background: var(--blue-light); color: var(--blue); }
+.stat-icon.green { background: var(--green-light); color: var(--green); }
+.stat-icon.red { background: var(--red-light); color: var(--red); }
+.stat-icon.orange { background: var(--orange-light); color: var(--orange); }
+.stat-icon.purple { background: #ede9fe; color: #7c3aed; }
+[data-theme="dark"] .stat-icon.purple { background: #1e1030; }
+.stat-num { font-size: 2rem; font-weight: 700; font-family: var(--font-display); color: var(--text-primary); }
+.stat-lbl { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
+.stat-delta { font-size: 12px; color: var(--green); margin-top: 4px; }
+.stat-delta.neg { color: var(--red); }
+
+/* ===== CARDS ===== */
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+.card-header {
+  padding: 1.2rem 1.4rem;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+}
+.card-header h3 { font-size: 1rem; font-weight: 600; color: var(--text-primary); }
+.card-body { padding: 1.4rem; }
+.card-footer { padding: 1rem 1.4rem; border-top: 1px solid var(--border); }
+
+/* ===== SEARCH BAR ===== */
+.search-bar {
+  display: flex; gap: 10px; align-items: center;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 8px 16px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--transition);
+}
+.search-bar:focus-within { border-color: var(--gold); }
+.search-bar input {
+  flex: 1; border: none; background: none;
+  font-size: 15px; color: var(--text-primary);
+  outline: none;
+}
+.search-bar input::placeholder { color: var(--text-muted); }
+.search-icon { color: var(--text-muted); font-size: 18px; }
+
+/* ===== STUDENT GRID ===== */
+.students-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.student-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.3rem;
+  cursor: pointer;
+  transition: all var(--transition);
+  box-shadow: var(--shadow-sm);
+  position: relative; overflow: hidden;
+}
+.student-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--gold); }
+.student-card-top { display: flex; align-items: center; gap: 12px; margin-bottom: 1rem; }
+.avatar {
+  width: 48px; height: 48px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-size: 1.1rem; font-weight: 700;
+  flex-shrink: 0;
+  color: var(--white);
+}
+.avatar.gold { background: linear-gradient(135deg, #B8860B, var(--gold)); }
+.avatar.blue { background: linear-gradient(135deg, #1e40af, var(--blue)); }
+.avatar.green { background: linear-gradient(135deg, #15803d, var(--green)); }
+.avatar.red { background: linear-gradient(135deg, #991b1b, var(--red)); }
+.avatar.purple { background: linear-gradient(135deg, #5b21b6, #7c3aed); }
+.avatar.orange { background: linear-gradient(135deg, #c2410c, var(--orange)); }
+.student-info h4 { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+.student-info p { font-size: 13px; color: var(--text-muted); }
+.student-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 100px;
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.badge-gold { background: var(--gold-pale); color: #92650A; }
+.badge-blue { background: var(--blue-light); color: #1e40af; }
+.badge-green { background: var(--green-light); color: #15803d; }
+.badge-red { background: var(--red-light); color: #991b1b; }
+.badge-orange { background: var(--orange-light); color: #c2410c; }
+.badge-gray { background: var(--gray-50); color: var(--gray-600); }
+.badge-purple { background: #ede9fe; color: #5b21b6; }
+[data-theme="dark"] .badge-gold { background: #3a2a00; color: var(--gold-light); }
+[data-theme="dark"] .badge-blue { background: #0a1525; color: #60a5fa; }
+[data-theme="dark"] .badge-green { background: #0a1f10; color: #4ade80; }
+[data-theme="dark"] .badge-red { background: #2d0a0a; color: #f87171; }
+[data-theme="dark"] .badge-orange { background: #2d1000; color: #fb923c; }
+[data-theme="dark"] .badge-gray { background: #162035; color: var(--text-secondary); }
+[data-theme="dark"] .badge-purple { background: #1e1030; color: #a78bfa; }
+
+.progress-bar { background: var(--gray-50); border-radius: 100px; height: 6px; overflow: hidden; }
+[data-theme="dark"] .progress-bar { background: var(--border); }
+.progress-fill { height: 100%; border-radius: 100px; transition: width 0.6s cubic-bezier(0.4,0,0.2,1); }
+.progress-fill.green { background: var(--green); }
+.progress-fill.gold { background: var(--gold); }
+.progress-fill.orange { background: var(--orange); }
+.progress-fill.red { background: var(--red); }
+.progress-fill.blue { background: var(--blue); }
+.score-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+.score-lbl { font-size: 12px; color: var(--text-muted); }
+.score-val { font-size: 12px; font-weight: 600; color: var(--text-primary); }
+.status-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  display: inline-block; margin-right: 4px;
+}
+.status-dot.excellent { background: #22c55e; box-shadow: 0 0 6px rgba(34,197,94,0.5); }
+.status-dot.serious { background: var(--blue); box-shadow: 0 0 6px rgba(37,99,235,0.5); }
+.status-dot.average { background: var(--amber); box-shadow: 0 0 6px rgba(217,119,6,0.5); }
+.status-dot.warning { background: var(--orange); box-shadow: 0 0 6px rgba(234,88,12,0.5); }
+.status-dot.critical { background: var(--red); box-shadow: 0 0 6px rgba(220,38,38,0.5); animation: blink 1s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+/* ===== ALERTS ===== */
+.alert {
+  padding: 12px 16px; border-radius: var(--radius-md);
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: 14px;
+}
+.alert-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.alert-red { background: var(--red-light); border: 1px solid rgba(220,38,38,0.2); color: #991b1b; }
+[data-theme="dark"] .alert-red { color: #fca5a5; }
+.alert-green { background: var(--green-light); border: 1px solid rgba(22,163,74,0.2); color: #15803d; }
+[data-theme="dark"] .alert-green { color: #86efac; }
+.alert-amber { background: var(--amber-light); border: 1px solid rgba(217,119,6,0.2); color: #92400e; }
+[data-theme="dark"] .alert-amber { color: #fde68a; }
+.alert-blue { background: var(--blue-light); border: 1px solid rgba(37,99,235,0.2); color: #1e40af; }
+[data-theme="dark"] .alert-blue { color: #93c5fd; }
+
+/* ===== TABLE ===== */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { background: var(--gray-50); color: var(--text-muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 10px 14px; text-align: left; }
+[data-theme="dark"] th { background: var(--bg-elevated); }
+td { padding: 11px 14px; border-bottom: 1px solid var(--border); font-size: 14px; color: var(--text-primary); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--off-white); }
+[data-theme="dark"] tr:hover td { background: var(--bg-elevated); }
+
+/* ===== CHART GRID ===== */
+.charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+.chart-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.4rem; box-shadow: var(--shadow-sm); }
+.chart-card h3 { font-size: 14px; font-weight: 600; color: var(--text-secondary); margin-bottom: 1.2rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.chart-wrap { position: relative; height: 220px; }
+
+/* ===== FORMS ===== */
+.form-group { margin-bottom: 18px; }
+.form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; letter-spacing: 0.03em; }
+.form-control {
+  width: 100%; padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 14px;
+  transition: all var(--transition);
+  outline: none;
+}
+.form-control:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(200,168,75,0.12); }
+.form-control::placeholder { color: var(--text-muted); }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media(max-width:600px) { .form-row { grid-template-columns: 1fr; } }
+select.form-control { cursor: pointer; }
+textarea.form-control { resize: vertical; min-height: 80px; }
+
+/* ===== YES/NO TOGGLE ===== */
+.yn-group { display: flex; gap: 8px; }
+.yn-btn {
+  flex: 1; padding: 8px; border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: var(--bg-surface); color: var(--text-secondary);
+  font-size: 13px; font-weight: 600;
+  transition: all var(--transition);
+}
+.yn-btn.yes.active { border-color: var(--green); background: var(--green-light); color: #15803d; }
+.yn-btn.no.active { border-color: var(--red); background: var(--red-light); color: #991b1b; }
+[data-theme="dark"] .yn-btn.yes.active { color: #4ade80; }
+[data-theme="dark"] .yn-btn.no.active { color: #f87171; }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 2000;
+  background: rgba(0,0,0,0.6);
+  display: none; align-items: flex-start; justify-content: center;
+  padding: 2rem 1rem;
+  overflow-y: auto;
+  backdrop-filter: blur(4px);
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--bg-surface);
+  border-radius: var(--radius-xl);
+  width: 100%; max-width: 860px;
+  box-shadow: var(--shadow-lg);
+  animation: slideUp 0.3s cubic-bezier(0.4,0,0.2,1);
+  margin: auto;
+}
+@keyframes slideUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+.modal-header {
+  background: var(--navy);
+  padding: 1.4rem 1.8rem;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.modal-header h2 { font-family: var(--font-display); font-size: 1.4rem; color: var(--white); }
+.modal-body { padding: 2rem 1.8rem; }
+.modal-close {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.08);
+  color: var(--white); font-size: 18px;
+  display: flex; align-items: center; justify-content: center;
+}
+.modal-close:hover { background: rgba(255,255,255,0.2); }
+
+/* ===== TIMETABLE ===== */
+.timetable { border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--border); }
+.tt-header { background: var(--navy); display: grid; grid-template-columns: 80px repeat(7, 1fr); }
+.tt-header div { padding: 10px 8px; font-size: 11px; font-weight: 700; color: var(--gold); text-align: center; text-transform: uppercase; letter-spacing: 0.06em; }
+.tt-row { display: grid; grid-template-columns: 80px repeat(7, 1fr); border-top: 1px solid var(--border); }
+.tt-time { padding: 12px 8px; font-size: 11px; color: var(--text-muted); font-weight: 600; display: flex; align-items: center; justify-content: center; background: var(--gray-50); border-right: 1px solid var(--border); text-align: center; }
+[data-theme="dark"] .tt-time { background: var(--bg-elevated); }
+.tt-cell {
+  padding: 8px 6px; font-size: 11px; text-align: center;
+  border-right: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 2px;
+  min-height: 60px;
+}
+.tt-cell:last-child { border-right: none; }
+.tt-subj { font-weight: 600; color: var(--text-primary); }
+.tt-type { font-size: 10px; color: var(--text-muted); }
+.tt-cell.study { background: rgba(22,163,74,0.06); }
+.tt-cell.revision { background: rgba(37,99,235,0.06); }
+.tt-cell.assignment { background: rgba(200,168,75,0.06); }
+.tt-cell.break { background: rgba(124,58,237,0.06); }
+.tt-cell.islamiyya { background: rgba(15,70,56,0.08); }
+.tt-cell.school { background: rgba(30,30,80,0.06); }
+
+/* ===== PROFILE SECTION ===== */
+.profile-header {
+  background: var(--navy);
+  padding: 2rem;
+  border-radius: var(--radius-lg);
+  display: flex; align-items: center; gap: 1.5rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+.profile-avatar {
+  width: 72px; height: 72px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-size: 1.8rem; font-weight: 700;
+  color: var(--white); flex-shrink: 0;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  color: var(--navy);
+  border: 3px solid rgba(200,168,75,0.4);
+}
+.profile-info h2 { font-family: var(--font-display); font-size: 1.5rem; color: var(--white); }
+.profile-info p { color: rgba(255,255,255,0.65); font-size: 14px; }
+.profile-badges { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+
+/* ===== NOTIFICATION ===== */
+.notif-list { display: flex; flex-direction: column; gap: 8px; }
+.notif-item {
+  padding: 12px 14px; border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  display: flex; gap: 10px; align-items: flex-start;
+  background: var(--bg-surface);
+}
+.notif-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.notif-body { flex: 1; }
+.notif-title { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+.notif-sub { font-size: 12px; color: var(--text-muted); }
+
+/* ===== SERIOUSNESS ENGINE BADGE ===== */
+.seriousness-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 12px; border-radius: 100px;
+  font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+}
+.sb-excellent { background: #dcfce7; color: #15803d; }
+.sb-serious { background: #dbeafe; color: #1e40af; }
+.sb-average { background: #fef3c7; color: #92400e; }
+.sb-warning { background: #fed7aa; color: #c2410c; }
+.sb-critical { background: #fee2e2; color: #991b1b; animation: blink 1.5s infinite; }
+[data-theme="dark"] .sb-excellent { background: #0a1f10; color: #4ade80; }
+[data-theme="dark"] .sb-serious { background: #0a1525; color: #60a5fa; }
+[data-theme="dark"] .sb-average { background: #1f1400; color: #fde68a; }
+[data-theme="dark"] .sb-warning { background: #2d1000; color: #fb923c; }
+[data-theme="dark"] .sb-critical { background: #2d0a0a; color: #f87171; }
+
+/* ===== REPORT FORM PAGE ===== */
+.report-form-wrap { max-width: 800px; margin: 0 auto; }
+.subject-report-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+@media(max-width:600px) { .subject-report-grid { grid-template-columns: 1fr; } }
+.subject-block {
+  background: var(--gray-50); border: 1px solid var(--border);
+  border-radius: var(--radius-md); padding: 14px;
+}
+[data-theme="dark"] .subject-block { background: var(--bg-elevated); }
+.subject-block label { font-weight: 700; font-size: 13px; color: var(--text-primary); display: block; margin-bottom: 8px; }
+
+/* ===== DIVIDER ===== */
+.divider { height: 1px; background: var(--border); margin: 1.5rem 0; }
+
+/* ===== FOOTER ===== */
+footer {
+  background: var(--navy);
+  padding: 3rem 2rem 2rem;
+  margin-top: 4rem;
+}
+.footer-inner { max-width: 1400px; margin: 0 auto; }
+.footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; margin-bottom: 2rem; }
+.footer-brand h3 { font-family: var(--font-display); color: var(--white); font-size: 1.2rem; margin-bottom: 8px; }
+.footer-brand p { color: rgba(255,255,255,0.5); font-size: 13px; }
+.footer-links h4 { color: var(--gold); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 12px; }
+.footer-links li { margin-bottom: 6px; }
+.footer-links li button { background: none; border: none; color: rgba(255,255,255,0.6); font-size: 13px; cursor: pointer; transition: color var(--transition); padding: 0; font-family: var(--font-body); }
+.footer-links li button:hover { color: var(--gold); }
+.footer-bottom {
+  border-top: 1px solid rgba(255,255,255,0.1);
+  padding-top: 1.5rem;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 1rem;
+}
+.footer-copy { color: rgba(255,255,255,0.4); font-size: 12px; }
+.footer-gold { color: var(--gold); }
+
+/* ===== TABS ===== */
+.tabs { display: flex; gap: 4px; background: var(--gray-50); border-radius: var(--radius-md); padding: 4px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+[data-theme="dark"] .tabs { background: var(--bg-elevated); }
+.tab-btn {
+  padding: 8px 16px; border-radius: var(--radius-sm); border: none;
+  background: none; color: var(--text-muted);
+  font-size: 13px; font-weight: 600;
+  transition: all var(--transition);
+}
+.tab-btn.active { background: var(--bg-surface); color: var(--navy); box-shadow: var(--shadow-sm); }
+[data-theme="dark"] .tab-btn.active { color: var(--text-primary); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ===== STREAK ===== */
+.streak-grid { display: flex; gap: 4px; flex-wrap: wrap; }
+.streak-dot { width: 14px; height: 14px; border-radius: 3px; background: var(--gray-100); }
+[data-theme="dark"] .streak-dot { background: var(--border); }
+.streak-dot.done { background: var(--green); }
+.streak-dot.miss { background: var(--red-mid); }
+.streak-dot.today { background: var(--gold); box-shadow: 0 0 6px rgba(200,168,75,0.5); }
+
+/* ===== LOADING ===== */
+.loading-screen {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--navy);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 1.5rem;
+}
+.loading-logo {
+  font-family: var(--font-display); font-size: 2rem; color: var(--gold); font-weight: 900;
+}
+.loading-bar-wrap { width: 240px; height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden; }
+.loading-bar { height: 100%; background: var(--gold); border-radius: 2px; animation: loading 2s ease-in-out forwards; }
+@keyframes loading { from{width:0} to{width:100%} }
+.loading-text { font-size: 13px; color: rgba(255,255,255,0.5); }
+
+/* ===== RESPONSIVE ===== */
+@media(max-width: 768px) {
+  .nav-links { display: none; }
+  .section, .section-sm { padding: 2rem 1rem; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .charts-grid { grid-template-columns: 1fr; }
+  .hero { padding: 4rem 1rem 3rem; }
+  .modal { margin: 1rem 0; }
+  .modal-body { padding: 1.5rem 1rem; }
+  .timetable { overflow-x: auto; }
+  .tt-header, .tt-row { min-width: 600px; }
+}
+
+/* ===== RANKING ===== */
+.rank-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.rank-item:last-child { border-bottom: none; }
+.rank-num { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+.rank-1 { background: var(--gold-pale); color: #92650A; }
+.rank-2 { background: var(--gray-50); color: var(--gray-600); border: 1px solid var(--border); }
+.rank-3 { background: var(--orange-light); color: #c2410c; }
+.rank-other { background: var(--gray-50); color: var(--text-muted); }
+[data-theme="dark"] .rank-1 { background: #3a2a00; color: var(--gold-light); }
+[data-theme="dark"] .rank-2, [data-theme="dark"] .rank-other { background: var(--bg-elevated); }
+[data-theme="dark"] .rank-3 { background: #2d1000; color: #fb923c; }
+.rank-info { flex: 1; }
+.rank-name { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.rank-score { font-size: 12px; color: var(--text-muted); }
+.rank-pct { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+
+/* ===== AWARENESS SECTION ===== */
+.awareness-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.awareness-card {
+  background: var(--bg-surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 1.4rem;
+  box-shadow: var(--shadow-sm);
+  position: relative; overflow: hidden;
+}
+.awareness-icon { font-size: 2.5rem; margin-bottom: 12px; }
+.awareness-card h3 { font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; }
+.awareness-card p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+
+/* ===== TOOLTIP ===== */
+[data-tip] { position: relative; }
+[data-tip]:hover::after {
+  content: attr(data-tip);
+  position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
+  background: var(--gray-800); color: var(--white);
+  padding: 5px 10px; border-radius: 6px; font-size: 12px;
+  white-space: nowrap; margin-bottom: 6px; z-index: 10;
+  pointer-events: none;
+}
+
+/* Misc */
+.flex { display: flex; }
+.flex-center { display: flex; align-items: center; }
+.gap-1 { gap: 8px; }
+.gap-2 { gap: 16px; }
+.mt-1 { margin-top: 8px; }
+.mt-2 { margin-top: 16px; }
+.mt-3 { margin-top: 24px; }
+.mb-2 { margin-bottom: 16px; }
+.text-muted { color: var(--text-muted); }
+.text-sm { font-size: 13px; }
+.font-bold { font-weight: 700; }
+.w-full { width: 100%; }
+.empty-state { text-align: center; padding: 3rem; color: var(--text-muted); }
+.empty-state .empty-icon { font-size: 3rem; margin-bottom: 12px; }
+.empty-state h3 { font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 6px; }
+
+/* ===== ACHIEVEMENT BADGES ===== */
+.badge-grid { display: flex; gap: 10px; flex-wrap: wrap; }
+.achievement-badge {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 12px 14px; border-radius: var(--radius-md);
+  background: var(--bg-surface); border: 1.5px solid var(--border);
+  min-width: 80px; text-align: center;
+  transition: all var(--transition); cursor: default;
+}
+.achievement-badge:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.achievement-badge .badge-icon { font-size: 2rem; margin-bottom: 5px; }
+.achievement-badge .badge-name { font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.achievement-badge.earned { border-color: var(--gold); background: var(--gold-pale); }
+.achievement-badge.earned .badge-name { color: #92650A; }
+[data-theme="dark"] .achievement-badge.earned { background: #3a2a00; }
+.achievement-badge.locked { opacity: 0.4; filter: grayscale(1); }
+
+/* ===== GRADE BADGE ===== */
+.grade-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; border-radius: 50%;
+  font-weight: 900; font-size: 1rem; font-family: var(--font-display);
+  flex-shrink: 0;
+}
+.grade-A { background: var(--green-light); color: #15803d; border: 2px solid var(--green); }
+.grade-B { background: var(--blue-light); color: #1e40af; border: 2px solid var(--blue); }
+.grade-C { background: var(--amber-light); color: #92400e; border: 2px solid var(--amber); }
+.grade-D { background: var(--orange-light); color: #c2410c; border: 2px solid var(--orange); }
+.grade-F { background: var(--red-light); color: #991b1b; border: 2px solid var(--red); }
+
+/* ===== MOBILE NAV ===== */
+.hamburger {
+  display: none; flex-direction: column; gap: 5px;
+  width: 36px; height: 36px; border-radius: var(--radius-sm);
+  border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08);
+  align-items: center; justify-content: center; cursor: pointer;
+}
+.hamburger span { width: 18px; height: 2px; background: var(--white); border-radius: 2px; transition: all var(--transition); }
+.mobile-nav {
+  position: fixed; top: var(--nav-h); left: 0; right: 0; z-index: 999;
+  background: var(--navy); border-top: 1px solid rgba(255,255,255,0.1);
+  padding: 12px; display: none; flex-direction: column; gap: 4px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.mobile-nav.open { display: flex; }
+.mobile-nav .nav-link { text-align: left; width: 100%; }
+@media(max-width: 768px) {
+  .hamburger { display: flex; }
+  .nav-links { display: none !important; }
+}
+
+/* ===== SETTINGS PAGE ===== */
+.settings-section {
+  background: var(--bg-surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 1.6rem; margin-bottom: 20px;
+  box-shadow: var(--shadow-sm);
+}
+.settings-section h3 {
+  font-size: 1rem; font-weight: 700; color: var(--text-primary);
+  margin-bottom: 1.2rem; padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+}
+.sheet-url-input {
+  display: flex; gap: 8px; align-items: flex-end;
+}
+.sheet-url-input .form-group { flex: 1; margin-bottom: 0; }
+.connection-status {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 100px;
+  font-size: 12px; font-weight: 600;
+}
+.conn-ok { background: var(--green-light); color: #15803d; }
+.conn-err { background: var(--red-light); color: #991b1b; }
+.conn-idle { background: var(--gray-50); color: var(--text-muted); }
+[data-theme="dark"] .conn-ok { background: #0a1f10; color: #4ade80; }
+[data-theme="dark"] .conn-err { background: #2d0a0a; color: #f87171; }
+
+/* ===== RECOMMENDATION ENGINE CARD ===== */
+.rec-card {
+  padding: 14px 16px; border-radius: var(--radius-md);
+  border-left: 4px solid; margin-bottom: 10px;
+  background: var(--bg-surface); border-top: 1px solid var(--border);
+  border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+}
+.rec-card.rec-critical { border-left-color: var(--red); background: var(--red-light); }
+.rec-card.rec-warning { border-left-color: var(--orange); background: var(--orange-light); }
+.rec-card.rec-good { border-left-color: var(--green); background: var(--green-light); }
+.rec-card.rec-info { border-left-color: var(--blue); background: var(--blue-light); }
+[data-theme="dark"] .rec-card.rec-critical { background: #2d0a0a; }
+[data-theme="dark"] .rec-card.rec-warning { background: #2d1000; }
+[data-theme="dark"] .rec-card.rec-good { background: #0a1f10; }
+[data-theme="dark"] .rec-card.rec-info { background: #0a1525; }
+.rec-card-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+.rec-card-body { font-size: 13px; line-height: 1.5; }
+
+/* ===== WEEKLY REPORT PAGE ===== */
+.weekly-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
+
+/* ===== PRINT STYLES ===== */
+@media print {
+  .navbar, .loading-screen, .hamburger, .mobile-nav,
+  .btn, button:not(.print-safe), .modal-overlay,
+  footer { display: none !important; }
+  .page { display: block !important; padding-top: 0 !important; }
+  body { background: white !important; color: black !important; font-size: 12px; }
+  .card, .stat-card { box-shadow: none !important; border: 1px solid #ddd !important; break-inside: avoid; }
+  .chart-card { break-inside: avoid; }
+  #printable-tt { break-inside: avoid; }
+  .section, .section-sm { padding: 1rem !important; }
+  @page { margin: 1.5cm; }
+}
+
+/* ===== WEEKLY REPORT PAGE specific ===== */
+#page-weekly { }
+.week-nav { display: flex; align-items: center; gap: 12px; }
+.week-nav button {
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 1px solid var(--border); background: var(--bg-surface);
+  color: var(--text-primary); font-size: 18px; display: flex;
+  align-items: center; justify-content: center; transition: all var(--transition);
+}
+.week-nav button:hover { background: var(--navy); color: var(--white); }
+.week-label { font-weight: 700; font-size: 15px; color: var(--text-primary); min-width: 220px; text-align: center; }
+
+/* ===== PARENT RECOMMENDATION ENGINE ===== */
+.rec-engine-wrap { max-width: 900px; }
+</style>
+</head>
+<body>
+
+<!-- LOADING SCREEN -->
+<div class="loading-screen" id="loadingScreen">
+  <div class="loading-logo">ParentWatch <span style="color:var(--white)">Pro</span></div>
+  <div class="loading-bar-wrap"><div class="loading-bar"></div></div>
+  <p class="loading-text">Initializing system...</p>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-brand">
+    <div class="nav-logo">PW</div>
+    <div>
+      <div class="nav-title">ParentWatch Pro</div>
+      <div class="nav-subtitle">Student Monitor</div>
+    </div>
+  </div>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="showPage('home')">🏠 Home</button>
+    <button class="nav-link" onclick="showPage('dashboard')">📊 Dashboard</button>
+    <button class="nav-link" onclick="showPage('students')">👨‍🎓 Students</button>
+    <button class="nav-link" onclick="showPage('report')">📋 Daily Report</button>
+    <button class="nav-link" onclick="showPage('timetable')">📅 Timetable</button>
+    <button class="nav-link" onclick="showPage('analytics')">📈 Analytics</button>
+    <button class="nav-link" onclick="showPage('alerts')">🔔 Alerts</button>
+    <button class="nav-link" onclick="showPage('weekly')">📆 Weekly</button>
+    <button class="nav-link" onclick="showPage('settings')">⚙️ Settings</button>
+  </div>
+  <div class="nav-actions">
+    <div class="nav-time" id="navTime">--:--</div>
+    <button class="btn-theme" onclick="toggleTheme()" id="themeBtn">🌙</button>
+    <button class="hamburger" onclick="toggleMobileNav()" id="hamburgerBtn" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<div class="mobile-nav" id="mobileNav">
+  <button class="nav-link" onclick="showPage('home');closeMobileNav()">🏠 Home</button>
+  <button class="nav-link" onclick="showPage('dashboard');closeMobileNav()">📊 Dashboard</button>
+  <button class="nav-link" onclick="showPage('students');closeMobileNav()">👨‍🎓 Students</button>
+  <button class="nav-link" onclick="showPage('report');closeMobileNav()">📋 Daily Report</button>
+  <button class="nav-link" onclick="showPage('timetable');closeMobileNav()">📅 Timetable</button>
+  <button class="nav-link" onclick="showPage('analytics');closeMobileNav()">📈 Analytics</button>
+  <button class="nav-link" onclick="showPage('weekly');closeMobileNav()">📆 Weekly Report</button>
+  <button class="nav-link" onclick="showPage('alerts');closeMobileNav()">🔔 Alerts</button>
+  <button class="nav-link" onclick="showPage('settings');closeMobileNav()">⚙️ Settings</button>
+</div>
+
+<!-- ============================================================ -->
+<!-- HOME PAGE -->
+<!-- ============================================================ -->
+<div id="page-home" class="page active">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-badge"><span></span> Live Monitoring Active</div>
+    <h1>Monitor Your Child's<br><em>Study Journey</em><br>Like Never Before</h1>
+    <p>A complete parent management system designed to track, motivate, and discipline students — eliminating laziness one day at a time.</p>
+    <div class="hero-btns">
+      <button class="btn btn-gold" onclick="showPage('dashboard')">📊 Open Dashboard</button>
+      <button class="btn btn-outline" onclick="showPage('students')">👨‍🎓 View Students</button>
+      <button class="btn btn-outline" onclick="showPage('report')">📋 Submit Report</button>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="hero-stat-num" id="heroTotal">0</div><div class="hero-stat-lbl">Total Students</div></div>
+      <div class="hero-stat"><div class="hero-stat-num" id="heroExcellent">0</div><div class="hero-stat-lbl">Excellent</div></div>
+      <div class="hero-stat"><div class="hero-stat-num" id="heroWarning">0</div><div class="hero-stat-lbl">Warnings</div></div>
+      <div class="hero-stat"><div class="hero-stat-num" id="heroCritical">0</div><div class="hero-stat-lbl">Critical</div></div>
+      <div class="hero-stat"><div class="hero-stat-num" id="heroReports">0</div><div class="hero-stat-lbl">Reports Today</div></div>
+    </div>
+  </section>
+
+  <!-- MOTIVATION BANNER -->
+  <div class="motivation-banner">
+    <div class="motivation-text" id="motivationText">"Education is the passport to the future, for tomorrow belongs to those who prepare for it today." — Malcolm X</div>
+  </div>
+
+  <!-- AWARENESS SECTION -->
+  <section class="section">
+    <div class="section-hd">
+      <h2>Why Monitoring Matters</h2>
+      <p>Understanding the psychological impact of consistent parental oversight</p>
+    </div>
+    <div class="awareness-grid">
+      <div class="awareness-card">
+        <div class="awareness-icon">🎯</div>
+        <h3>Accountability Creates Results</h3>
+        <p>Students who know they are being monitored study 3× more consistently. Regular check-ins build lifelong discipline habits.</p>
+      </div>
+      <div class="awareness-card">
+        <div class="awareness-icon">⚠️</div>
+        <h3>Laziness Is the Enemy</h3>
+        <p>Without structure, students default to play and entertainment. Active monitoring breaks this cycle before it becomes permanent.</p>
+      </div>
+      <div class="awareness-card">
+        <div class="awareness-icon">🏆</div>
+        <h3>Reward Systems Work</h3>
+        <p>Linking academic achievement to tangible rewards motivates even the most resistant students to push harder every day.</p>
+      </div>
+      <div class="awareness-card">
+        <div class="awareness-icon">📱</div>
+        <h3>Digital Distraction Alert</h3>
+        <p>Average students waste 4+ hours daily on non-educational activities. This system helps you reclaim that time productively.</p>
+      </div>
+      <div class="awareness-card">
+        <div class="awareness-icon">🌟</div>
+        <h3>Consistency Is King</h3>
+        <p>Small daily efforts compound into massive results. A student who studies 2 hours daily outperforms weekend cramming by 400%.</p>
+      </div>
+      <div class="awareness-card">
+        <div class="awareness-icon">👨‍👩‍👧</div>
+        <h3>Parental Involvement</h3>
+        <p>Children with actively monitoring parents score 35% higher in exams and develop stronger self-regulation skills.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUICK STUDENT SEARCH -->
+  <section class="section-sm">
+    <div class="section-hd section-hd-row">
+      <div>
+        <h2>Student Overview</h2>
+        <p>Quick search and snapshot of all registered students</p>
+      </div>
+      <button class="btn btn-gold btn-sm" onclick="showPage('students')">View All →</button>
+    </div>
+    <div class="search-bar mb-2" style="max-width:500px">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="Search students by name, ID, class..." id="homeSearch" oninput="filterHomeStudents()">
+    </div>
+    <div class="students-grid" id="homeStudentGrid">
+      <div class="empty-state"><div class="empty-icon">⏳</div><h3>Loading students...</h3></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <h3>ParentWatch Pro</h3>
+          <p>The complete solution for monitoring student academic performance, discipline, and daily study habits.</p>
+        </div>
+        <div class="footer-links">
+          <h4>Navigation</h4>
+          <ul>
+            <li><button onclick="showPage('home')">Home</button></li>
+            <li><button onclick="showPage('dashboard')">Dashboard</button></li>
+            <li><button onclick="showPage('students')">Students</button></li>
+            <li><button onclick="showPage('report')">Daily Report</button></li>
+          </ul>
+        </div>
+        <div class="footer-links">
+          <h4>Features</h4>
+          <ul>
+            <li><button onclick="showPage('timetable')">Timetable</button></li>
+            <li><button onclick="showPage('analytics')">Analytics</button></li>
+            <li><button onclick="showPage('alerts')">Alerts</button></li>
+          </ul>
+        </div>
+        <div class="footer-links">
+          <h4>System</h4>
+          <ul>
+            <li><button>Google Sheets Sync</button></li>
+            <li><button>PDF Export</button></li>
+            <li><button>Print Reports</button></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-copy">© 2026 <span class="footer-gold">AMA Global Inc.</span> All Rights Reserved.</p>
+        <p class="footer-copy">Built with ❤️ for disciplined futures</p>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ============================================================ -->
+<!-- DASHBOARD PAGE -->
+<!-- ============================================================ -->
+<div id="page-dashboard" class="page">
+  <section class="section">
+    <div class="section-hd section-hd-row">
+      <div>
+        <h2>Parent Dashboard</h2>
+        <p>Real-time overview of all student performance and alerts</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-sm" style="background:var(--bg-surface);border:1px solid var(--border);color:var(--text-primary)" onclick="refreshData()">🔄 Refresh</button>
+        <button class="btn btn-gold btn-sm" onclick="downloadDashboardPDF()">⬇ Export PDF</button>
+      </div>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="stats-grid" id="dashStats">
+      <div class="stat-card gold"><div class="stat-icon gold">👥</div><div class="stat-num" id="d-total">0</div><div class="stat-lbl">Total Students</div></div>
+      <div class="stat-card green"><div class="stat-icon green">✅</div><div class="stat-num" id="d-excellent">0</div><div class="stat-lbl">Excellent</div></div>
+      <div class="stat-card blue"><div class="stat-icon blue">📚</div><div class="stat-num" id="d-serious">0</div><div class="stat-lbl">Serious</div></div>
+      <div class="stat-card orange"><div class="stat-icon orange">⚠️</div><div class="stat-num" id="d-warning">0</div><div class="stat-lbl">Warning</div></div>
+      <div class="stat-card red"><div class="stat-icon red">🚨</div><div class="stat-num" id="d-critical">0</div><div class="stat-lbl">Critical</div></div>
+      <div class="stat-card purple"><div class="stat-icon purple">📋</div><div class="stat-num" id="d-reports">0</div><div class="stat-lbl">Reports Today</div></div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-grid mt-3">
+      <div class="chart-card">
+        <h3>📊 Student Status Distribution</h3>
+        <div class="chart-wrap"><canvas id="statusChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>📈 Weekly Performance Trend</h3>
+        <div class="chart-wrap"><canvas id="weeklyChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Rankings + Notifications -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;margin-top:20px">
+      <div class="card">
+        <div class="card-header"><h3>🏆 Weekly Rankings</h3></div>
+        <div class="card-body" id="rankingList"><p class="text-muted text-sm">Loading...</p></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>🔔 Notifications</h3></div>
+        <div class="card-body" id="notifList"><p class="text-muted text-sm">No notifications</p></div>
+      </div>
+    </div>
+
+    <!-- Student Table -->
+    <div class="card mt-3">
+      <div class="card-header">
+        <h3>👨‍🎓 All Students — Live Status</h3>
+        <div class="search-bar" style="width:260px;padding:6px 12px">
+          <span class="search-icon">🔍</span>
+          <input type="text" placeholder="Search..." id="dashSearch" oninput="filterDashStudents()">
+        </div>
+      </div>
+      <div class="card-body" style="padding:0">
+        <div class="table-wrap">
+          <table id="dashTable">
+            <thead><tr><th>Student</th><th>Class</th><th>Score</th><th>Status</th><th>Streak</th><th>Action</th></tr></thead>
+            <tbody id="dashTableBody"><tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text-muted)">Loading data...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-bottom">
+        <p class="footer-copy">© 2026 <span class="footer-gold">AMA Global Inc.</span> All Rights Reserved.</p>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ============================================================ -->
+<!-- STUDENTS PAGE -->
+<!-- ============================================================ -->
+<div id="page-students" class="page">
+  <section class="section">
+    <div class="section-hd section-hd-row">
+      <div>
+        <h2>Student Profiles</h2>
+        <p>Click any student card to view their full profile, timetable, and reports</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <select class="form-control" style="width:auto" id="filterStatus" onchange="filterStudents()">
+          <option value="">All Status</option>
+          <option value="excellent">Excellent</option>
+          <option value="serious">Serious</option>
+          <option value="average">Average</option>
+          <option value="warning">Warning</option>
+          <option value="critical">Critical</option>
+        </select>
+        <select class="form-control" style="width:auto" id="filterLevel" onchange="filterStudents()">
+          <option value="">All Levels</option>
+          <option value="Primary">Primary</option>
+          <option value="Junior Secondary">JSS</option>
+          <option value="Senior Secondary">SSS</option>
+          <option value="Higher">Higher</option>
+        </select>
+      </div>
+    </div>
+    <div class="search-bar mb-2" style="max-width:500px">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="Search students..." id="studentsSearch" oninput="filterStudents()">
+    </div>
+    <div class="students-grid" id="studentsGrid">
+      <div class="empty-state"><div class="empty-icon">⏳</div><h3>Loading...</h3></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-bottom">
+        <p class="footer-copy">© 2026 <span class="footer-gold">AMA Global Inc.</span> All Rights Reserved.</p>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ============================================================ -->
+<!-- DAILY REPORT PAGE -->
+<!-- ============================================================ -->
+<div id="page-report" class="page">
+  <section class="section">
+    <div class="section-hd">
+      <h2>📋 Elder / Supervisor Daily Report</h2>
+      <p>Submit today's study monitoring report for a student</p>
+    </div>
+
+    <div class="report-form-wrap">
+      <!-- Auto-fetch section -->
+      <div class="card mb-2">
+        <div class="card-header"><h3>🔍 Student Lookup</h3></div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label">Student ID *</label>
+              <input class="form-control" id="rpt-sid" placeholder="e.g. STU001" oninput="autoFetchStudent()">
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label">Date *</label>
+              <input type="date" class="form-control" id="rpt-date">
+            </div>
+          </div>
+          <div id="rpt-student-info" class="mt-2" style="display:none">
+            <div class="alert alert-blue">
+              <span class="alert-icon">👤</span>
+              <div><div id="rpt-student-name" class="font-bold"></div><div id="rpt-student-meta" class="text-sm text-muted"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subjects -->
+      <div class="card mb-2">
+        <div class="card-header"><h3>📚 Subjects Studied Today</h3></div>
+        <div class="card-body">
+          <div class="subject-report-grid">
+            <div class="subject-block">
+              <label>Subject 1</label>
+              <input class="form-control" id="rpt-subj1" placeholder="Subject name" style="margin-bottom:8px">
+              <div class="yn-group">
+                <button class="yn-btn yes" onclick="setYN('yn1','yes')">✅ Yes</button>
+                <button class="yn-btn no" onclick="setYN('yn1','no')">❌ No</button>
+              </div>
+              <input type="hidden" id="yn1" value="">
+            </div>
+            <div class="subject-block">
+              <label>Subject 2</label>
+              <input class="form-control" id="rpt-subj2" placeholder="Subject name" style="margin-bottom:8px">
+              <div class="yn-group">
+                <button class="yn-btn yes" onclick="setYN('yn2','yes')">✅ Yes</button>
+                <button class="yn-btn no" onclick="setYN('yn2','no')">❌ No</button>
+              </div>
+              <input type="hidden" id="yn2" value="">
+            </div>
+            <div class="subject-block">
+              <label>Subject 3</label>
+              <input class="form-control" id="rpt-subj3" placeholder="Subject name" style="margin-bottom:8px">
+              <div class="yn-group">
+                <button class="yn-btn yes" onclick="setYN('yn3','yes')">✅ Yes</button>
+                <button class="yn-btn no" onclick="setYN('yn3','no')">❌ No</button>
+              </div>
+              <input type="hidden" id="yn3" value="">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Behavior Ratings -->
+      <div class="card mb-2">
+        <div class="card-header"><h3>📊 Behavior & Performance Rating</h3></div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Assignment Completed?</label>
+              <select class="form-control" id="rpt-assign">
+                <option value="">Select...</option>
+                <option value="Yes">Yes ✅</option>
+                <option value="No">No ❌</option>
+                <option value="Partial">Partial ⚠️</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Student Behavior</label>
+              <select class="form-control" id="rpt-behavior">
+                <option value="">Select...</option>
+                <option value="Excellent">Excellent 🌟</option>
+                <option value="Good">Good 👍</option>
+                <option value="Average">Average 😐</option>
+                <option value="Poor">Poor 👎</option>
+                <option value="Very Poor">Very Poor 🚨</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Obedience Level (1–10)</label>
+              <input type="range" min="1" max="10" value="5" class="form-control" id="rpt-obedience" style="padding:8px 0" oninput="document.getElementById('obedience-val').textContent=this.value">
+              <div style="text-align:center;font-weight:700;color:var(--gold)" id="obedience-val">5</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Concentration Level (1–10)</label>
+              <input type="range" min="1" max="10" value="5" class="form-control" id="rpt-concentration" style="padding:8px 0" oninput="document.getElementById('conc-val').textContent=this.value">
+              <div style="text-align:center;font-weight:700;color:var(--blue)" id="conc-val">5</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Elder's Notes</label>
+            <textarea class="form-control" id="rpt-notes" placeholder="Describe the student's behavior, any issues, positive observations..."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Parent Recommendation</label>
+            <textarea class="form-control" id="rpt-recommendation" placeholder="What action should the parent take? Reward, punishment, encouragement..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div id="rpt-alert" style="display:none" class="mb-2"></div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-gold" onclick="submitReport()" style="flex:1">✅ Submit Report</button>
+        <button class="btn" style="background:var(--bg-surface);border:1px solid var(--border);color:var(--text-primary)" onclick="resetReportForm()">🔄 Reset Form</button>
+      </div>
+
+      <!-- Recent Reports -->
+      <div class="card mt-3">
+        <div class="card-header"><h3>📜 Recent Reports (Cached)</h3></div>
+        <div class="card-body" style="padding:0">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Student ID</th><th>Date</th><th>Score</th><th>Behavior</th><th>Status</th></tr></thead>
+              <tbody id="recentReportsBody"><tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:1.5rem">No reports yet</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer><div class="footer-inner"><div class="footer-bottom"><p class="footer-copy">© 2026 <span class="footer-gold">AMA Global Inc.</span> All Rights Reserved.</p></div></div></footer>
+</div>
+
+<!-- ============================================================ -->
+<!-- TIMETABLE PAGE -->
+<!-- ============================================================ -->
+<div id="page-timetable" class="page">
+  <section class="section">
+    <div class="section-hd section-hd-row">
+      <div>
+        <h2>📅 Study Timetable Generator</h2>
+        <p>Generate an intelligent 7-day study timetable based on student profile</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-gold btn-sm" onclick="downloadTimetablePDF()">⬇ Download PDF</button>
+        <button class="btn btn-sm" style="background:var(--bg-surface);border:1px solid var(--border);color:var(--text-primary)" onclick="printTimetable()">🖨️ Print</button>
+      </div>
+    </div>
+
+    <!-- Generator Form -->
+    <div class="card mb-2">
+      <div class="card-header"><h3>⚙️ Timetable Configuration</h3></div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Student (Optional)</label>
+            <select class="form-control" id="tt-student" onchange="loadStudentTT()">
+              <option value="">— Custom Setup —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Education Level *</label>
+            <select class="form-control" id="tt-level" onchange="updateTTSubjects()">
+              <option value="Primary">🏫 Primary School</option>
+              <option value="Junior Secondary">📖 Junior Secondary</option>
+              <option value="Senior Secondary">🎓 Senior Secondary</option>
+              <option value="Higher">🏛️ Higher Institution</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Weak Subjects (comma-separated)</label>
+            <input class="form-control" id="tt-weak" placeholder="e.g. Mathematics, Physics">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Strong Subjects (comma-separated)</label>
+            <input class="form-control" id="tt-strong" placeholder="e.g. English, Biology">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Student Name</label>
+            <input class="form-control" id="tt-name" placeholder="Student full name">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Daily Study Hours</label>
+            <select class="form-control" id="tt-hours">
+              <option value="1">1 Hour</option>
+              <option value="2" selected>2 Hours</option>
+              <option value="3">3 Hours</option>
+              <option value="4">4 Hours</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-gold" onclick="generateTimetable()">🗓️ Generate Timetable</button>
+      </div>
+    </div>
+
+    <!-- Generated Timetable -->
+    <div id="tt-result" style="display:none">
+      <div class="card">
+        <div class="card-header">
+          <h3 id="tt-title">7-Day Study Timetable</h3>
+          <div style="display:flex;gap:8px">
+            <span class="badge badge-gold" id="tt-level-badge">Primary</span>
+            <span class="badge badge-green">No Rest Day</span>
+          </div>
+        </div>
+        <div class="card-body" style="padding:0;overflow-x:auto">
+          <div id="tt-table-wrap"></div>
+        </div>
+        <div class="card-footer">
+          <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:12px">
+            <span>🟢 Study Session</span>
+            <span>🔵 Revision</span>
+            <span>🟡 Assignment</span>
+            <span>🟣 Break</span>
+            <span>🕌 Islamiyya</span>
+            <span>🏫 School</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Motivation quotes in timetable -->
+      <div class="card mt-2">
+        <div class="card-header"><h3>💬 Daily Motivation Quotes</h3></div>
+        <div class="card-body" id="tt-quotes"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer><div class="footer-inner"><div class="footer-bottom"><p class="footer-copy">© 2026 <span class="footer-gold">AMA Global Inc.</span> All Rights Reserved.</p></div></div></footer>
+</div>
+
+<!-- ============================================================ -->
+<!-- ANALYTICS PAGE -->
+<!-- ============================================================ -->
+<div id="page-analytics" class="page">
+  <section class="section">
+    <div class="section-hd section-hd-row">
+      <div>
+        <h2>📈 Performance Analytics</h2>
+        <p>Deep insights into student study patterns and trends</p>
+      </div>
+      <select class="form-control" style="width:auto" id="analyticsStudent" onchange="updateAnalytics()">
+        <option value="all">All Students</option>
+      </select>
+    </div>
+
+    <div class="stats-grid" id="analyticsStats">
+      <div class="stat-card green"><div class="stat-icon green">📈</div><div class="stat-num" id="a-avg">0%</div><div class="stat-lbl">Avg Score</div></div>
+      <div class="stat-card gold"><div class="stat-icon gold">🔥</div><div class="stat-num" id="a-streak">0</div><div class="stat-lbl">Best Streak</div></div>
+      <div class="stat-card blue"><div class="stat-icon blue">📋</div><div class="stat-num" id="a-total-rep">0</div><div class="stat-lbl">Total Reports</div></div>
+      <div class="stat-card red"><div class="stat-icon red">⚠️</div><div class="stat-num" id="a-missed">0</div><div class="stat-lbl">Missed Days</div></div>
+    </div>
+
+    <div class="charts-grid mt-3">
+      <div class="chart-card">
+        <h3>📊 Subject Completion Rate</h3>
+        <div class="chart-wrap"><canvas id="subjChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>📈 30-Day Performance</h3>
+        <div class="chart-wrap"><canvas id="perfChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>🏆 Obedience vs Concentration</h3>
+        <div class="chart-wrap"><canvas id="obedChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>📅 Monthly Summary</h3>
+        <div class="chart-wrap"><canvas id="monthChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Study Streak -->
+    <div class="card mt-3">
+      <div class="card-header"><h3>🔥 Study Streak Tracker (Last 30 Days)</h3></div>
+      <div class="card-body">
+        <div class="streak-grid" id="streakGrid"></div>
+        <div style="display:flex;gap:12px;margin-top:12px;font-size:12px;flex-wrap:wrap">
+          <span><span class="streak-dot done" style="display:inline-block"></span> Studied</span>
+          <span><span class="streak-dot miss" style="display:inline-block"></span> Missed</span>
+          <span><span class="streak-dot today" style="display:inline-block"></span> Today</span>
+          <span><span class="streak-dot" style="display:inline-block"></span> No Data</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Time Management Tips -->
+    <div class="card mt-3">
+      <div class="card-header"><h3>⏰ Smart Time Management Suggestions</h3></div>
+      <div class="card-body" id="timeTips"></div>
+    </div>
+  </section>
+
+  <footer><div class="footer-inner"><div class="footer-bottom"><p class="footer-copy">© 2026 <span class="footer-gold">AMA Global Inc.</span> All Rights Reserved.</p></div></div></footer>
+</div>
+
+<!-- ============================================================ -->
+<!-- ALERTS PAGE -->
+<!-- ============================================================ -->
+<div id="page-alerts" class="page">
+  <section class="section">
+    <div class="section-hd section-hd-row">
+      <div>
+        <h2>🔔 Alert Center</h2>
+        <p>Warnings, critical students, and recommended disciplinary actions</p>
+      </div>
+      <button class="btn btn-gold btn-sm" onclick="downloadAlertsPDF()">⬇ Export Alerts</button>
+    </div>
+
+    <!-- Critical Red Alert Banner -->
+    <div id="critical-banner" style="display:none;background:var(--red);color:white;padding:16px 20px;border-radius:var(--radius-md);margin-bottom:20px;display:flex;align-items:center;gap:12px;animation:blink 2s infinite">
+      <span style="font-size:24px">🚨</span>
+      <div><div style="font-weight:700;font-size:16px">CRITICAL ALERT</div><div id="critical-banner-text" style="font-size:14px;opacity:0.9"></div></div>
+    </div>
+
+    <!-- Punishment & Reward System -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-bottom:20px">
+      <div class="card">
+        <div class="card-header" style="border-left:4px solid var(--red)"><h3>⚠️ Punishment Guidelines</h3></div>
+        <div class="card-body">
+          <ul style="display:flex;flex-direction:column;gap:8px">
+            <li class="flex-center gap-1" style="font-size:14px"><span>📵</span> Restrict phone/device usage (1–3 days)</li>
+            <li class="flex-center gap-1" style="font-size:14px"><span>⏰</span> Reduce play time by 50%</li>
+            <li class="flex-center gap-1" style="font-size:14px"><span>📝</span> Assign 2× extra homework</li>
+            <li class="flex-center gap-1" style="font-size:14px"><span>👁️</span> Direct parent supervision sessions</li>
+            <li class="flex-center gap-1" style="font-size:14px"><span>🚫</span> Weekend activity restriction</li>
+            <li class="flex-center gap-1" style="font-size:14px"><span>📚</span> Mandatory reading hour (daily)</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header" style="border-left:4px solid var(--green)"><h3>🏆 Reward System</h3></div>
+        <div class="card-body">
+          <ul style="display:flex;flex-direction:column;gap:8px">
+            <li class="flex-center gap-1" style="font-size:14px"><span>💰</span> Pocket money bonus (weekly)</li>
+            <li class="flex-center gap-1" style="font-size:14px"><span>🎮</span> Extra 1 hour play time</li>
+            <li class="flex-center gap-1" style="font-size:14px"><span>🏅</span> Achievement badge certificate</li>
+            <li class="flex-center gap-1" style="font-size:14px"><span>🎁</span> Special weekend treat/outing</li>
+            <li class="flex-center gap-1" style="font-size:14px"><span>❤️</span> Public appreciation by parents</li>
+            <li class="flex-center gap-1" style="font-size:14px"><span>⭐</span> Star student of the week title</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alert List -->
+    <div class="card">
+      <div class="card-header"><h3>📋 Student Alert Details</h3></div>
+      <div class="card-body" id="alertList">
+        <div class="empty-state"><div class="empty-icon">✅</div><h3>No active alerts</h3><p>All students are performing well</p></div>
+      </div>
+    </div>
+  </section>
+
+  <footer><div class="footer-inner"><div class="footer-bottom"><p class="footer-copy">© 2026 <span class="footer-gold">AMA Global Inc.</span> All Rights Reserved.</p></div></div></footer>
+</div>
+
+<!-- ============================================================ -->
+<!-- WEEKLY REPORT PAGE -->
+<!-- ============================================================ -->
+<div id="page-weekly" class="page">
+  <section class="section">
+    <div class="section-hd section-hd-row">
+      <div>
+        <h2>📆 Weekly Performance Report</h2>
+        <p>Summary of every student's study activity for the selected week</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <div class="week-nav">
+          <button onclick="shiftWeek(-1)">&#8592;</button>
+          <div class="week-label" id="weekLabel">Loading...</div>
+          <button onclick="shiftWeek(1)">&#8594;</button>
+        </div>
+        <button class="btn btn-gold btn-sm" onclick="downloadWeeklyPDF()">⬇ Download PDF</button>
+        <button class="btn btn-sm" style="background:var(--bg-surface);border:1px solid var(--border);color:var(--text-primary)" onclick="window.print()">🖨️ Print</button>
+      </div>
+    </div>
+
+    <!-- Week summary stats -->
+    <div class="weekly-summary-grid" id="weeklySummaryStats"></div>
+
+    <!-- Per-student weekly table -->
+    <div class="card mt-2">
+      <div class="card-header"><h3>📋 Student-by-Student Weekly Summary</h3></div>
+      <div class="card-body" style="padding:0">
+        <div class="table-wrap">
+          <table id="weeklyTable">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Class</th>
+                <th>Days Reported</th>
+                <th>Subjects Done</th>
+                <th>Assignments</th>
+                <th>Avg Obedience</th>
+                <th>Avg Score</th>
+                <th>Grade</th>
+                <th>Recommendation</th>
+              </tr>
+            </thead>
+            <tbody id="weeklyTableBody">
+              <tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:2rem">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Parent Recommendation Engine -->
+    <div class="card mt-3">
+      <div class="card-header section-hd-row">
+        <h3>🤖 Parent Recommendation Engine</h3>
+        <span class="badge badge-gold">AI-Powered Suggestions</span>
+      </div>
+      <div class="card-body rec-engine-wrap" id="recEngineBody">
+        <div class="empty-state"><div class="empty-icon">⏳</div><h3>Loading recommendations...</h3></div>
+      </div>
+    </div>
+
+    <!-- Student Badges / Achievements -->
+    <div class="card mt-3">
+      <div class="card-header"><h3>🏅 Student Achievement Badges</h3></div>
+      <div class="card-body" id="badgesBody">
+        <div class="empty-state"><div class="empty-icon">⏳</div><h3>Loading badges...</h3></div>
+      </div>
+    </div>
+  </section>
+  <footer><div class="footer-inner"><div class="footer-bottom"><p class="footer-copy">© 2026 <span class="footer-gold">AMA Global Inc.</span> All Rights Reserved.</p></div></div></footer>
+</div>
+
+<!-- ============================================================ -->
+<!-- SETTINGS PAGE -->
+<!-- ============================================================ -->
+<div id="page-settings" class="page">
+  <section class="section">
+    <div class="section-hd">
+      <h2>⚙️ System Settings</h2>
+      <p>Configure Google Sheets connections, appearance, and system preferences</p>
+    </div>
+
+    <!-- Google Sheets Configuration -->
+    <div class="settings-section">
+      <h3>📊 Google Sheets Database Configuration</h3>
+      <div class="alert alert-blue mb-2" style="margin-bottom:16px">
+        <span class="alert-icon">ℹ️</span>
+        <div>
+          <strong>How to connect your Google Sheet:</strong><br>
+          1. Open your Google Sheet → File → Share → Publish to web<br>
+          2. Select the sheet, choose <strong>CSV</strong> format, click Publish<br>
+          3. Copy the URL and paste it below. The system skips the first column (Timestamp) automatically.
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">📚 Students Database Sheet URL (Sheet 1)</label>
+        <div class="sheet-url-input">
+          <div class="form-group" style="flex:1;margin-bottom:0">
+            <input class="form-control" id="cfg-students-url" placeholder="https://docs.google.com/spreadsheets/d/YOUR_ID/pub?output=csv">
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="testSheetConnection('students')">Test</button>
+          <button class="btn btn-gold btn-sm" onclick="saveSheetURL('students')">Save</button>
+        </div>
+        <div id="students-conn-status" class="mt-1"></div>
+      </div>
+
+      <div class="form-group mt-2">
+        <label class="form-label">📋 Daily Reports Sheet URL (Sheet 2)</label>
+        <div class="sheet-url-input">
+          <div class="form-group" style="flex:1;margin-bottom:0">
+            <input class="form-control" id="cfg-reports-url" placeholder="https://docs.google.com/spreadsheets/d/YOUR_ID/pub?output=csv&gid=SHEET_ID">
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="testSheetConnection('reports')">Test</button>
+          <button class="btn btn-gold btn-sm" onclick="saveSheetURL('reports')">Save</button>
+        </div>
+        <div id="reports-conn-status" class="mt-1"></div>
+      </div>
+
+      <div class="divider"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-gold" onclick="applySheetURLs()">✅ Apply & Reload Data</button>
+        <button class="btn btn-danger btn-sm" onclick="clearAllCache()">🗑️ Clear All Cached Data</button>
+        <button class="btn btn-sm" style="background:var(--bg-surface);border:1px solid var(--border);color:var(--text-primary)" onclick="loadSampleData()">📋 Reload Sample Data</button>
+      </div>
+      <div id="settings-apply-msg" class="mt-2" style="display:none"></div>
+    </div>
+
+    <!-- Data Overview -->
+    <div class="settings-section">
+      <h3>🗄️ Data Overview</h3>
+      <div class="stats-grid" id="settingsDataStats">
+        <div class="stat-card blue"><div class="stat-icon blue">👥</div><div class="stat-num" id="cfg-student-count">0</div><div class="stat-lbl">Students Loaded</div></div>
+        <div class="stat-card green"><div class="stat-icon green">📋</div><div class="stat-num" id="cfg-report-count">0</div><div class="stat-lbl">Reports Loaded</div></div>
+        <div class="stat-card gold"><div class="stat-icon gold">💾</div><div class="stat-num" id="cfg-local-count">0</div><div class="stat-lbl">Local Reports</div></div>
+        <div class="stat-card orange"><div class="stat-icon orange">📦</div><div class="stat-num" id="cfg-cache-size">0KB</div><div class="stat-lbl">Cache Size</div></div>
+      </div>
+    </div>
+
+    <!-- Appearance -->
+    <div class="settings-section">
+      <h3>🎨 Appearance & Display</h3>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Theme</label>
+          <div style="display:flex;gap:10px">
+            <button class="btn btn-sm" id="lightBtn" onclick="setThemeFromSettings('light')" style="background:var(--white);border:2px solid var(--border);color:var(--navy);flex:1">☀️ Light Mode</button>
+            <button class="btn btn-sm" id="darkBtn" onclick="setThemeFromSettings('dark')" style="background:var(--navy);color:var(--white);border:2px solid var(--border);flex:1">🌙 Dark Mode</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Auto-Refresh Interval</label>
+          <select class="form-control" id="cfg-refresh" onchange="saveRefreshInterval()">
+            <option value="0">Manual Only</option>
+            <option value="300000" selected>Every 5 Minutes</option>
+            <option value="600000">Every 10 Minutes</option>
+            <option value="1800000">Every 30 Minutes</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Default Page on Load</label>
+          <select class="form-control" id="cfg-default-page" onchange="saveDefaultPage()">
+            <option value="home">Home</option>
+            <option value="dashboard">Dashboard</option>
+            <option value="students">Students</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- About -->
+    <div class="settings-section">
+      <h3>ℹ️ About ParentWatch Pro</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div>
+          <p style="font-size:14px;color:var(--text-secondary);line-height:1.7">
+            <strong style="color:var(--text-primary)">ParentWatch Pro</strong> is a complete front-end-only parent management and student study monitoring system. It requires no backend, no server, and no installation — just open the HTML file in any browser.<br><br>
+            Data is fetched from Google Sheets CSVs, cached in LocalStorage, and all calculations happen entirely in your browser.
+          </p>
+        </div>
+        <div>
+          <div style="padding:14px;background:var(--gray-50);border-radius:var(--radius-md)">
+            <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;font-weight:700;margin-bottom:8px">System Info</div>
+            <div style="font-size:13px;color:var(--text-secondary);line-height:2">
+              Version: <strong style="color:var(--text-primary)">2.0.0</strong><br>
+              Technology: <strong style="color:var(--text-primary)">HTML / CSS / Vanilla JS</strong><br>
+              Charts: <strong style="color:var(--text-primary)">Chart.js 4.4</strong><br>
+              PDF: <strong style="color:var(--text-primary)">jsPDF 2.5</strong><br>
+              Database: <strong style="color:var(--text-primary)">Google Sheets (CSV)</strong><br>
+              Storage: <strong style="color:var(--text-primary)">LocalStorage</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <p style="font-size:13px;color:var(--text-muted);text-align:center">© 2026 <strong style="color:var(--gold)">AMA Global Inc.</strong> All Rights Reserved. — Built for disciplined academic futures.</p>
+    </div>
+
+    <!-- Danger Zone -->
+    <div class="settings-section" style="border-color:rgba(220,38,38,0.3)">
+      <h3 style="color:var(--red)">⚠️ Danger Zone</h3>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-danger btn-sm" onclick="clearLocalReports()">🗑️ Delete All Local Reports</button>
+        <button class="btn btn-danger btn-sm" onclick="clearAllCache()">💣 Clear All App Data</button>
+        <button class="btn btn-sm" style="background:var(--bg-surface);border:1px solid var(--red);color:var(--red)" onclick="exportAllData()">📤 Export All Data (JSON)</button>
+      </div>
+      <div id="danger-msg" class="mt-2" style="display:none"></div>
+    </div>
+  </section>
+  <footer><div class="footer-inner"><div class="footer-bottom"><p class="footer-copy">© 2026 <span class="footer-gold">AMA Global Inc.</span> All Rights Reserved.</p></div></div></footer>
+</div>
+
+<!-- ============================================================ -->
+<!-- STUDENT PROFILE MODAL -->
+<!-- ============================================================ -->
+<div class="modal-overlay" id="profileModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-title">Student Profile</h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- JAVASCRIPT -->
+<!-- ============================================================ -->
+<script>
+/* ============================================================
+   CONFIGURATION — Replace these with your actual Google Sheets CSV URLs
+   Sheet must be published: File > Share > Publish to Web > CSV
+   ============================================================ */
+const CONFIG = {
+  STUDENTS_CSV: 'https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID_1/export?format=csv&gid=0',
+  REPORTS_CSV:  'https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID_2/export?format=csv&gid=0',
+  CACHE_KEY_STUDENTS: 'pwp_students_v1',
+  CACHE_KEY_REPORTS:  'pwp_reports_v1',
+  CACHE_TTL: 300000, // 5 minutes
+};
+
+/* ============================================================
+   SAMPLE DATA (used when Google Sheets not configured)
+   ============================================================ */
+const SAMPLE_STUDENTS = [
+  {id:'STU001', name:'Abdullahi Musa', gender:'Male', age:'14', class:'JSS 3', level:'Junior Secondary', parent:'Musa Ibrahim', phone:'08012345678', address:'No. 5 Kano Road', totalSubjects:'8', prevPos:'12th', targetPos:'5th', weak:'Mathematics,Physics', strong:'English,Biology', timetable:'', studyTime:'2hrs', punishment:'Reduce play time', reward:'Pocket money'},
+  {id:'STU002', name:'Fatimah Yusuf', gender:'Female', age:'16', class:'SSS 2', level:'Senior Secondary', parent:'Yusuf Abubakar', phone:'08023456789', address:'Block C, Gwarinpa', totalSubjects:'9', prevPos:'3rd', targetPos:'1st', weak:'Chemistry,Further Maths', strong:'English,Economics,Biology', timetable:'', studyTime:'3hrs', punishment:'Phone restriction', reward:'Weekend outing'},
+  {id:'STU003', name:'Ibrahim Suleiman', gender:'Male', age:'12', class:'Primary 6', level:'Primary', parent:'Suleiman Garba', phone:'08034567890', address:'Asokoro Estate', totalSubjects:'6', prevPos:'8th', targetPos:'3rd', weak:'Mathematics,Quantitative', strong:'English,Basic Science', timetable:'', studyTime:'1.5hrs', punishment:'Extra assignments', reward:'Achievement badge'},
+  {id:'STU004', name:'Aisha Aliyu', gender:'Female', age:'18', class:'SSS 3', level:'Senior Secondary', parent:'Aliyu Mohammed', phone:'08045678901', address:'Maitama District', totalSubjects:'9', prevPos:'1st', targetPos:'1st', weak:'Further Maths', strong:'Biology,Chemistry,English,Economics', timetable:'', studyTime:'4hrs', punishment:'Study supervision', reward:'Special certificate'},
+  {id:'STU005', name:'Omar Hassan', gender:'Male', age:'15', class:'SSS 1', level:'Senior Secondary', parent:'Hassan Umar', phone:'08056789012', address:'Kubwa Phase 3', totalSubjects:'9', prevPos:'20th', targetPos:'10th', weak:'Mathematics,Physics,Chemistry', strong:'English', timetable:'', studyTime:'2hrs', punishment:'Restrict phone + extra work', reward:'Pocket money bonus'},
+  {id:'STU006', name:'Zainab Bello', gender:'Female', age:'13', class:'JSS 1', level:'Junior Secondary', parent:'Bello Idris', phone:'08067890123', address:'Karu New Site', totalSubjects:'8', prevPos:'5th', targetPos:'2nd', weak:'Mathematics,Integrated Science', strong:'English,Social Studies,French', timetable:'', studyTime:'2hrs', punishment:'Reduce play time', reward:'Star student title'},
+];
+
+const SAMPLE_REPORTS = [
+  {sid:'STU001', date:'2026-05-10', subj1:'Mathematics', subj2:'Physics', subj3:'English', s1:'Yes', s2:'No', s3:'Yes', assign:'Yes', behavior:'Average', obedience:'6', concentration:'5', notes:'Student was distracted but completed math', rec:'Continue monitoring math'},
+  {sid:'STU001', date:'2026-05-11', subj1:'Mathematics', subj2:'Biology', subj3:'English', s1:'No', s2:'Yes', s3:'Yes', assign:'No', behavior:'Poor', obedience:'3', concentration:'4', notes:'Refused to study math. Kept playing', rec:'Restrict phone for 2 days'},
+  {sid:'STU001', date:'2026-05-12', subj1:'Mathematics', subj2:'Physics', subj3:'English', s1:'Yes', s2:'Yes', s3:'Yes', assign:'Yes', behavior:'Good', obedience:'7', concentration:'7', notes:'Much improved today. Completed all', rec:'Give small reward'},
+  {sid:'STU002', date:'2026-05-10', subj1:'Chemistry', subj2:'Further Maths', subj3:'Economics', s1:'Yes', s2:'Yes', s3:'Yes', assign:'Yes', behavior:'Excellent', obedience:'9', concentration:'9', notes:'Very focused and serious today', rec:'Reward with outing'},
+  {sid:'STU002', date:'2026-05-11', subj1:'Chemistry', subj2:'Further Maths', subj3:'Biology', s1:'Yes', s2:'Yes', s3:'Yes', assign:'Yes', behavior:'Excellent', obedience:'9', concentration:'10', notes:'Outstanding performance', rec:'Public appreciation'},
+  {sid:'STU003', date:'2026-05-10', subj1:'Mathematics', subj2:'English', subj3:'Basic Science', s1:'No', s2:'No', s3:'No', assign:'No', behavior:'Very Poor', obedience:'1', concentration:'2', notes:'Did not study at all. Played all evening', rec:'Immediate intervention needed'},
+  {sid:'STU003', date:'2026-05-11', subj1:'Mathematics', subj2:'English', subj3:'Quantitative', s1:'No', s2:'Yes', s3:'No', assign:'No', behavior:'Poor', obedience:'2', concentration:'3', notes:'Only English done. Refused others', rec:'Phone restriction + supervision'},
+  {sid:'STU004', date:'2026-05-10', subj1:'Further Maths', subj2:'Chemistry', subj3:'Biology', s1:'Yes', s2:'Yes', s3:'Yes', assign:'Yes', behavior:'Excellent', obedience:'10', concentration:'10', notes:'Top performer. Self-motivated', rec:'Gold star reward'},
+  {sid:'STU004', date:'2026-05-11', subj1:'Economics', subj2:'Chemistry', subj3:'Further Maths', s1:'Yes', s2:'Yes', s3:'Yes', assign:'Yes', behavior:'Excellent', obedience:'10', concentration:'10', notes:'Exceptional dedication', rec:'Special recognition'},
+  {sid:'STU005', date:'2026-05-10', subj1:'Mathematics', subj2:'Physics', subj3:'Chemistry', s1:'No', s2:'No', s3:'No', assign:'No', behavior:'Very Poor', obedience:'2', concentration:'2', notes:'Absent from study. Sneaked out to play', rec:'Immediate parental meeting'},
+  {sid:'STU005', date:'2026-05-12', subj1:'Mathematics', subj2:'English', subj3:'Chemistry', s1:'Yes', s2:'Yes', s3:'No', assign:'Partial', behavior:'Average', obedience:'5', concentration:'5', notes:'Slight improvement after warning', rec:'Continue strict monitoring'},
+  {sid:'STU006', date:'2026-05-10', subj1:'Mathematics', subj2:'English', subj3:'Social Studies', s1:'Yes', s2:'Yes', s3:'Yes', assign:'Yes', behavior:'Good', obedience:'8', concentration:'7', notes:'Consistent and focused', rec:'Keep up the good work'},
+  {sid:'STU006', date:'2026-05-11', subj1:'Mathematics', subj2:'French', subj3:'Integrated Science', s1:'Yes', s2:'Yes', s3:'No', assign:'Yes', behavior:'Good', obedience:'7', concentration:'6', notes:'Good effort. Science needs work', rec:'Extra science practice'},
+];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let students = [];
+let reports  = [];
+let localReports = [];
+let charts   = {};
+let currentTheme = localStorage.getItem('pwp_theme') || 'light';
+
+/* ============================================================
+   INIT
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', async () => {
+  applyTheme(currentTheme);
+  initClock();
+  rotateMotivation();
+  document.getElementById('rpt-date').value = today();
+
+  await loadData();
+
+  setTimeout(() => {
+    document.getElementById('loadingScreen').style.display = 'none';
+    renderAll();
+    const defaultPage = localStorage.getItem('pwp_default_page') || 'home';
+    showPage(defaultPage);
+  }, 2200);
+});
+
+/* ============================================================
+   DATA LOADING
+   ============================================================ */
+async function loadData() {
+  // Try loading from localStorage cache first
+  const cachedStudents = getCache(CONFIG.CACHE_KEY_STUDENTS);
+  const cachedReports  = getCache(CONFIG.CACHE_KEY_REPORTS);
+
+  if (cachedStudents) { students = cachedStudents; }
+  if (cachedReports)  { reports  = cachedReports; }
+
+  // Load local submitted reports
+  localReports = JSON.parse(localStorage.getItem('pwp_local_reports') || '[]');
+
+  // If no cache, use sample data (in production replace with actual CSV fetch)
+  if (!students.length) {
+    await tryFetchStudents();
+  }
+  if (!reports.length) {
+    await tryFetchReports();
+  }
+
+  // Merge local reports
+  reports = [...reports, ...localReports];
+}
+
+async function tryFetchStudents() {
+  try {
+    const res = await fetch(CONFIG.STUDENTS_CSV);
+    if (!res.ok) throw new Error('fetch failed');
+    const csv = await res.text();
+    students = parseCSV(csv, true); // skip first col (Timestamp)
+    setCache(CONFIG.CACHE_KEY_STUDENTS, students);
+  } catch(e) {
+    students = SAMPLE_STUDENTS;
+  }
+}
+
+async function tryFetchReports() {
+  try {
+    const res = await fetch(CONFIG.REPORTS_CSV);
+    if (!res.ok) throw new Error('fetch failed');
+    const csv = await res.text();
+    reports = parseCSVReports(csv, true);
+    setCache(CONFIG.CACHE_KEY_REPORTS, reports);
+  } catch(e) {
+    reports = [...SAMPLE_REPORTS];
+  }
+}
+
+function parseCSV(csv, skipFirstCol) {
+  const lines = csv.trim().split('\n');
+  if (lines.length < 2) return [];
+  const headers = lines[0].split(',').map(h => h.trim().replace(/"/g,''));
+  const startIdx = skipFirstCol ? 1 : 0;
+  const keys = ['id','name','gender','age','class','level','parent','phone','address','totalSubjects','prevPos','targetPos','weak','strong','timetable','studyTime','punishment','reward'];
+  return lines.slice(1).map(line => {
+    const vals = splitCSVLine(line);
+    const obj = {};
+    keys.forEach((k, i) => { obj[k] = (vals[i + startIdx] || '').trim().replace(/"/g,''); });
+    return obj;
+  }).filter(s => s.id);
+}
+
+function parseCSVReports(csv, skipFirstCol) {
+  const lines = csv.trim().split('\n');
+  if (lines.length < 2) return [];
+  const startIdx = skipFirstCol ? 1 : 0;
+  const keys = ['sid','date','subj1','subj2','subj3','s1','s2','s3','assign','behavior','obedience','concentration','notes','rec'];
+  return lines.slice(1).map(line => {
+    const vals = splitCSVLine(line);
+    const obj = {};
+    keys.forEach((k, i) => { obj[k] = (vals[i + startIdx] || '').trim().replace(/"/g,''); });
+    return obj;
+  }).filter(r => r.sid);
+}
+
+function splitCSVLine(line) {
+  const result = []; let cur = ''; let inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    if (line[i] === '"') { inQ = !inQ; }
+    else if (line[i] === ',' && !inQ) { result.push(cur); cur = ''; }
+    else { cur += line[i]; }
+  }
+  result.push(cur);
+  return result;
+}
+
+function getCache(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const { data, ts } = JSON.parse(raw);
+    if (Date.now() - ts > CONFIG.CACHE_TTL) { localStorage.removeItem(key); return null; }
+    return data;
+  } catch { return null; }
+}
+
+function setCache(key, data) {
+  try { localStorage.setItem(key, JSON.stringify({ data, ts: Date.now() })); } catch {}
+}
+
+async function refreshData() {
+  localStorage.removeItem(CONFIG.CACHE_KEY_STUDENTS);
+  localStorage.removeItem(CONFIG.CACHE_KEY_REPORTS);
+  students = []; reports = [];
+  await loadData();
+  renderAll();
+  showToast('Data refreshed!', 'success');
+}
+
+/* ============================================================
+   SERIOUSNESS ENGINE
+   ============================================================ */
+function calcScore(sid) {
+  const rpts = reports.filter(r => r.sid === sid);
+  if (!rpts.length) return { score: 50, status: 'average', label: 'Average', streak: 0 };
+
+  let total = 0;
+  rpts.forEach(r => {
+    let s = 0;
+    s += (r.s1 === 'Yes' ? 10 : 0);
+    s += (r.s2 === 'Yes' ? 10 : 0);
+    s += (r.s3 === 'Yes' ? 10 : 0);
+    s += (r.assign === 'Yes' ? 15 : r.assign === 'Partial' ? 7 : 0);
+    s += (parseInt(r.obedience) || 5) * 2;
+    s += (parseInt(r.concentration) || 5) * 2;
+    const bMap = {'Excellent':15,'Good':10,'Average':5,'Poor':-5,'Very Poor':-15};
+    s += (bMap[r.behavior] || 0);
+    total += Math.max(0, Math.min(100, s));
+  });
+
+  const score = Math.round(total / rpts.length);
+  let status, label;
+  if (score >= 85)      { status = 'excellent'; label = 'Excellent'; }
+  else if (score >= 70) { status = 'serious';   label = 'Serious';   }
+  else if (score >= 50) { status = 'average';   label = 'Average';   }
+  else if (score >= 35) { status = 'warning';   label = 'Warning';   }
+  else                  { status = 'critical';  label = 'Critical';  }
+
+  // Streak
+  const sorted = rpts.slice().sort((a,b) => a.date > b.date ? -1 : 1);
+  let streak = 0;
+  for (const r of sorted) {
+    if (r.s1 === 'Yes' || r.s2 === 'Yes' || r.s3 === 'Yes') streak++;
+    else break;
+  }
+
+  return { score, status, label, streak, reportsCount: rpts.length };
+}
+
+function getStatusColor(status) {
+  return { excellent:'green', serious:'blue', average:'gold', warning:'orange', critical:'red' }[status] || 'gray';
+}
+
+/* ============================================================
+   RENDER ALL
+   ============================================================ */
+function renderAll() {
+  renderHomeStats();
+  renderHomeStudents();
+  renderDashboard();
+  renderStudentsPage();
+  renderAlertsPage();
+  renderAnalytics();
+  populateTTDropdown();
+  populateAnalyticsDropdown();
+  renderRecentReports();
+  updateRankings();
+  updateNotifications();
+}
+
+/* ============================================================
+   HOME
+   ============================================================ */
+function renderHomeStats() {
+  const stats = getOverallStats();
+  document.getElementById('heroTotal').textContent     = students.length;
+  document.getElementById('heroExcellent').textContent = stats.excellent;
+  document.getElementById('heroWarning').textContent   = stats.warning;
+  document.getElementById('heroCritical').textContent  = stats.critical;
+  document.getElementById('heroReports').textContent   = getTodayReports().length;
+}
+
+function renderHomeStudents(filter = '') {
+  const grid = document.getElementById('homeStudentGrid');
+  const filtered = students.filter(s => !filter || s.name.toLowerCase().includes(filter) || s.id.toLowerCase().includes(filter)).slice(0, 6);
+  if (!filtered.length) { grid.innerHTML = '<div class="empty-state"><div class="empty-icon">🔍</div><h3>No students found</h3></div>'; return; }
+  grid.innerHTML = filtered.map(s => studentCard(s)).join('');
+}
+
+function filterHomeStudents() {
+  renderHomeStudents(document.getElementById('homeSearch').value.toLowerCase());
+}
+
+/* ============================================================
+   STUDENT CARD
+   ============================================================ */
+function studentCard(s) {
+  const { score, status, label, streak } = calcScore(s.id);
+  const color = getStatusColor(status);
+  const initials = s.name.split(' ').map(w=>w[0]).slice(0,2).join('');
+  const avatarColors = ['gold','blue','green','red','purple','orange'];
+  const aColor = avatarColors[Math.abs(s.id.charCodeAt(s.id.length-1) - 48) % avatarColors.length];
+  const progressColor = color === 'gold' ? 'gold' : color;
+
+  return `<div class="student-card" onclick="openProfile('${s.id}')">
+    <div class="student-card-top">
+      <div class="avatar ${aColor}">${initials}</div>
+      <div class="student-info">
+        <h4>${s.name}</h4>
+        <p>${s.id} • ${s.class}</p>
+      </div>
+    </div>
+    <div class="student-meta">
+      <span class="badge badge-${aColor}">${s.level}</span>
+      <span class="seriousness-badge sb-${status}">${label}</span>
+      ${streak > 0 ? `<span class="badge badge-green">🔥 ${streak}d streak</span>` : ''}
+    </div>
+    <div class="score-row"><span class="score-lbl">Seriousness Score</span><span class="score-val">${score}%</span></div>
+    <div class="progress-bar"><div class="progress-fill ${progressColor}" style="width:${score}%"></div></div>
+    <div style="margin-top:8px;display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted)">
+      <span>Target: ${s.targetPos}</span>
+      <span>Was: ${s.prevPos}</span>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+function renderDashboard() {
+  const stats = getOverallStats();
+  document.getElementById('d-total').textContent    = students.length;
+  document.getElementById('d-excellent').textContent = stats.excellent;
+  document.getElementById('d-serious').textContent  = stats.serious;
+  document.getElementById('d-warning').textContent  = stats.warning;
+  document.getElementById('d-critical').textContent = stats.critical;
+  document.getElementById('d-reports').textContent  = getTodayReports().length;
+
+  renderDashTable(students);
+  renderStatusChart();
+  renderWeeklyChart();
+}
+
+function getOverallStats() {
+  const stats = { excellent:0, serious:0, average:0, warning:0, critical:0 };
+  students.forEach(s => { const { status } = calcScore(s.id); stats[status] = (stats[status] || 0) + 1; });
+  return stats;
+}
+
+function getTodayReports() {
+  return reports.filter(r => r.date === today());
+}
+
+function renderDashTable(list) {
+  const tbody = document.getElementById('dashTableBody');
+  if (!list.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:2rem">No students found</td></tr>'; return; }
+  tbody.innerHTML = list.map(s => {
+    const { score, status, label, streak } = calcScore(s.id);
+    const color = getStatusColor(status);
+    return `<tr>
+      <td><strong>${s.name}</strong><br><span style="font-size:12px;color:var(--text-muted)">${s.id}</span></td>
+      <td>${s.class}</td>
+      <td>
+        <div class="score-row" style="margin-bottom:4px"><span></span><span class="score-val">${score}%</span></div>
+        <div class="progress-bar" style="width:120px"><div class="progress-fill ${color}" style="width:${score}%"></div></div>
+      </td>
+      <td><span class="seriousness-badge sb-${status}">${label}</span></td>
+      <td>${streak > 0 ? `🔥 ${streak}d` : '—'}</td>
+      <td><button class="btn btn-primary btn-sm" onclick="openProfile('${s.id}')">View</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function filterDashStudents() {
+  const q = document.getElementById('dashSearch').value.toLowerCase();
+  renderDashTable(students.filter(s => !q || s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q)));
+}
+
+/* ============================================================
+   STUDENTS PAGE
+   ============================================================ */
+function renderStudentsPage(filter = '') {
+  const q = (document.getElementById('studentsSearch')?.value || '').toLowerCase();
+  const status = document.getElementById('filterStatus')?.value || '';
+  const level  = document.getElementById('filterLevel')?.value || '';
+  const grid = document.getElementById('studentsGrid');
+
+  let list = students.filter(s => {
+    const { status: st } = calcScore(s.id);
+    const matchQ  = !q || s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q) || s.class.toLowerCase().includes(q);
+    const matchSt = !status || st === status;
+    const matchLv = !level || s.level.includes(level);
+    return matchQ && matchSt && matchLv;
+  });
+
+  if (!list.length) { grid.innerHTML = '<div class="empty-state"><div class="empty-icon">🔍</div><h3>No students found</h3><p>Try adjusting your filters</p></div>'; return; }
+  grid.innerHTML = list.map(s => studentCard(s)).join('');
+}
+
+function filterStudents() { renderStudentsPage(); }
+
+/* ============================================================
+   STUDENT PROFILE MODAL
+   ============================================================ */
+function openProfile(sid) {
+  const s = students.find(x => x.id === sid);
+  if (!s) return;
+  const { score, status, label, streak } = calcScore(sid);
+  const color = getStatusColor(status);
+  const sReports = reports.filter(r => r.sid === sid).slice(-10);
+  const initials = s.name.split(' ').map(w=>w[0]).slice(0,2).join('');
+  const avatarColors = ['gold','blue','green','red','purple','orange'];
+  const aColor = avatarColors[Math.abs(sid.charCodeAt(sid.length-1) - 48) % avatarColors.length];
+  const weak = s.weak ? s.weak.split(',').map(x=>x.trim()).filter(Boolean) : [];
+  const strong = s.strong ? s.strong.split(',').map(x=>x.trim()).filter(Boolean) : [];
+
+  document.getElementById('modal-title').textContent = s.name + ' — Full Profile';
+
+  const reportRows = sReports.length ? sReports.map(r => {
+    const sc = Math.round(((r.s1==='Yes'?10:0)+(r.s2==='Yes'?10:0)+(r.s3==='Yes'?10:0)+(r.assign==='Yes'?15:r.assign==='Partial'?7:0)+(parseInt(r.obedience)||5)*2+(parseInt(r.concentration)||5)*2)/0.95);
+    return `<tr>
+      <td>${r.date}</td>
+      <td>${r.s1==='Yes'?'✅':r.s1==='No'?'❌':'—'} ${r.subj1||''}</td>
+      <td>${r.s2==='Yes'?'✅':r.s2==='No'?'❌':'—'} ${r.subj2||''}</td>
+      <td>${r.assign==='Yes'?'✅':r.assign==='No'?'❌':'⚠️'}</td>
+      <td>${r.behavior||'—'}</td>
+      <td>${r.obedience||'—'}/10</td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--text-muted)">No reports yet</td></tr>';
+
+  document.getElementById('modal-body').innerHTML = `
+    <div class="profile-header">
+      <div class="profile-avatar">${initials}</div>
+      <div class="profile-info">
+        <h2>${s.name}</h2>
+        <p>${s.id} • ${s.class} • ${s.level}</p>
+        <p>Parent: ${s.parent} | 📞 ${s.phone}</p>
+        <div class="profile-badges">
+          <span class="seriousness-badge sb-${status}">${label}</span>
+          <span class="badge badge-gold">Score: ${score}%</span>
+          ${streak>0?`<span class="badge badge-green">🔥 ${streak} Day Streak</span>`:''}
+        </div>
+      </div>
+      <div style="margin-left:auto;text-align:right">
+        <div style="font-family:var(--font-display);font-size:3rem;color:var(--gold);font-weight:900">${score}%</div>
+        <div style="color:rgba(255,255,255,0.5);font-size:12px">Seriousness Score</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('info')">📋 Info</button>
+      <button class="tab-btn" onclick="switchTab('subjects')">📚 Subjects</button>
+      <button class="tab-btn" onclick="switchTab('reports')">📊 Reports</button>
+      <button class="tab-btn" onclick="switchTab('discipline')">⚠️ Discipline</button>
+    </div>
+
+    <div class="tab-panel active" id="tab-info">
+      <div class="form-grid">
+        ${infoRow('👤 Gender', s.gender)} ${infoRow('🎂 Age', s.age + ' years')}
+        ${infoRow('📚 Total Subjects', s.totalSubjects)} ${infoRow('⏰ Daily Study Time', s.studyTime)}
+        ${infoRow('🏆 Previous Position', s.prevPos)} ${infoRow('🎯 Target Position', s.targetPos)}
+        ${infoRow('📍 Address', s.address)} ${infoRow('📞 Parent Phone', s.phone)}
+      </div>
+      <div class="divider"></div>
+      <h3 style="font-size:14px;font-weight:600;margin-bottom:10px;color:var(--text-secondary)">📊 PROGRESS METRICS</h3>
+      <div class="score-row" style="margin-bottom:5px"><span>Overall Seriousness</span><span class="score-val">${score}%</span></div>
+      <div class="progress-bar" style="margin-bottom:12px"><div class="progress-fill ${color}" style="width:${score}%"></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div style="padding:12px;background:var(--gray-50);border-radius:var(--radius-md)">
+          <div style="font-size:11px;color:var(--text-muted);font-weight:700;text-transform:uppercase;margin-bottom:4px">Total Reports</div>
+          <div style="font-size:1.4rem;font-weight:700">${sReports.length}</div>
+        </div>
+        <div style="padding:12px;background:var(--gray-50);border-radius:var(--radius-md)">
+          <div style="font-size:11px;color:var(--text-muted);font-weight:700;text-transform:uppercase;margin-bottom:4px">Best Streak</div>
+          <div style="font-size:1.4rem;font-weight:700">🔥 ${streak} days</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-subjects">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div>
+          <h3 style="font-size:14px;font-weight:700;color:var(--red);margin-bottom:10px">⚠️ Weak Subjects (Needs Focus)</h3>
+          ${weak.map(w=>`<div style="padding:8px 12px;background:var(--red-light);border-radius:var(--radius-sm);margin-bottom:6px;font-size:14px;color:#991b1b;border-left:3px solid var(--red)">📖 ${w}</div>`).join('') || '<p class="text-muted text-sm">None specified</p>'}
+        </div>
+        <div>
+          <h3 style="font-size:14px;font-weight:700;color:var(--green);margin-bottom:10px">✅ Strong Subjects (Keep It Up)</h3>
+          ${strong.map(s=>`<div style="padding:8px 12px;background:var(--green-light);border-radius:var(--radius-sm);margin-bottom:6px;font-size:14px;color:#15803d;border-left:3px solid var(--green)">⭐ ${s}</div>`).join('') || '<p class="text-muted text-sm">None specified</p>'}
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-reports">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Subj 1</th><th>Subj 2</th><th>Assignment</th><th>Behavior</th><th>Obedience</th></tr></thead>
+          <tbody>${reportRows}</tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-discipline">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div>
+          <div style="padding:16px;background:var(--red-light);border-radius:var(--radius-md);border:1px solid rgba(220,38,38,0.2)">
+            <h3 style="font-size:14px;font-weight:700;color:#991b1b;margin-bottom:10px">⚠️ Punishment Rules</h3>
+            <p style="font-size:14px;color:#991b1b">${s.punishment || 'Not specified'}</p>
+          </div>
+        </div>
+        <div>
+          <div style="padding:16px;background:var(--green-light);border-radius:var(--radius-md);border:1px solid rgba(22,163,74,0.2)">
+            <h3 style="font-size:14px;font-weight:700;color:#15803d;margin-bottom:10px">🏆 Reward Goals</h3>
+            <p style="font-size:14px;color:#15803d">${s.reward || 'Not specified'}</p>
+          </div>
+        </div>
+      </div>
+      ${score < 50 ? `<div class="alert alert-red mt-2" style="margin-top:12px"><span class="alert-icon">🚨</span><div><strong>Action Required:</strong> This student's performance is critical. Immediate parental intervention is recommended. Consider implementing punishment rules and scheduling a parent-teacher meeting.</div></div>` : ''}
+      ${score >= 70 ? `<div class="alert alert-green mt-2" style="margin-top:12px"><span class="alert-icon">🏆</span><div><strong>Excellent Performance!</strong> This student deserves recognition and reward. Consider implementing the reward system to maintain momentum.</div></div>` : ''}
+    </div>
+
+    <div class="divider"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-gold btn-sm" onclick="downloadStudentFullPDF('${s.id}')">⬇ Download Full Report PDF</button>
+      <button class="btn btn-primary btn-sm" onclick="generateAndShowTimetable('${s.id}')">📅 View Timetable</button>
+      <button class="btn btn-sm" style="background:var(--bg-surface);border:1px solid var(--border);color:var(--text-primary)" onclick="printReport('${s.id}')">🖨️ Print</button>
+    </div>
+  `;
+
+  document.getElementById('profileModal').classList.add('open');
+}
+
+function infoRow(label, val) {
+  return `<div style="padding:10px;background:var(--gray-50);border-radius:var(--radius-sm)">
+    <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:2px">${label}</div>
+    <div style="font-size:14px;font-weight:600;color:var(--text-primary)">${val || '—'}</div>
+  </div>`;
+}
+
+function closeModal() { document.getElementById('profileModal').classList.remove('open'); }
+
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>{ b.classList.toggle('active', b.getAttribute('onclick').includes(`'${name}'`)); });
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${name}`));
+}
+
+/* ============================================================
+   REPORT FORM
+   ============================================================ */
+function autoFetchStudent() {
+  const sid = document.getElementById('rpt-sid').value.trim().toUpperCase();
+  const s = students.find(x => x.id.toUpperCase() === sid);
+  const infoDiv = document.getElementById('rpt-student-info');
+  if (s) {
+    document.getElementById('rpt-student-name').textContent = s.name;
+    document.getElementById('rpt-student-meta').textContent = `${s.class} • ${s.level} • Parent: ${s.parent}`;
+    infoDiv.style.display = 'block';
+    // Auto-fill subjects from timetable if possible
+    const weak = s.weak ? s.weak.split(',') : [];
+    if (weak[0]) document.getElementById('rpt-subj1').value = weak[0].trim();
+    if (weak[1]) document.getElementById('rpt-subj2').value = weak[1].trim();
+    if (s.strong && s.strong.split(',')[0]) document.getElementById('rpt-subj3').value = s.strong.split(',')[0].trim();
+  } else {
+    infoDiv.style.display = 'none';
+  }
+}
+
+function setYN(id, val) {
+  document.getElementById(id).value = val;
+  const wrap = document.getElementById(id).parentElement.querySelector('.yn-group');
+  wrap.querySelectorAll('.yn-btn').forEach(b => {
+    b.classList.toggle('active', b.classList.contains(val));
+  });
+}
+
+function submitReport() {
+  const sid = document.getElementById('rpt-sid').value.trim().toUpperCase();
+  const date = document.getElementById('rpt-date').value;
+  if (!sid || !date) { showAlert('rpt-alert', 'Please fill in Student ID and Date', 'red'); return; }
+
+  const report = {
+    sid, date,
+    subj1: document.getElementById('rpt-subj1').value,
+    subj2: document.getElementById('rpt-subj2').value,
+    subj3: document.getElementById('rpt-subj3').value,
+    s1: document.getElementById('yn1').value || 'No',
+    s2: document.getElementById('yn2').value || 'No',
+    s3: document.getElementById('yn3').value || 'No',
+    assign: document.getElementById('rpt-assign').value,
+    behavior: document.getElementById('rpt-behavior').value,
+    obedience: document.getElementById('rpt-obedience').value,
+    concentration: document.getElementById('rpt-concentration').value,
+    notes: document.getElementById('rpt-notes').value,
+    rec: document.getElementById('rpt-recommendation').value,
+    _local: true
+  };
+
+  localReports.push(report);
+  localStorage.setItem('pwp_local_reports', JSON.stringify(localReports));
+  reports.push(report);
+
+  showAlert('rpt-alert', `✅ Report submitted for ${sid} on ${date}!`, 'green');
+  renderAll();
+  renderRecentReports();
+}
+
+function resetReportForm() {
+  ['rpt-sid','rpt-subj1','rpt-subj2','rpt-subj3','rpt-assign','rpt-behavior','rpt-notes','rpt-recommendation','yn1','yn2','yn3'].forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('rpt-date').value = today();
+  document.getElementById('rpt-obedience').value = 5;
+  document.getElementById('rpt-concentration').value = 5;
+  document.getElementById('obedience-val').textContent = 5;
+  document.getElementById('conc-val').textContent = 5;
+  document.getElementById('rpt-student-info').style.display = 'none';
+  document.querySelectorAll('.yn-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('rpt-alert').style.display = 'none';
+}
+
+function renderRecentReports() {
+  const tbody = document.getElementById('recentReportsBody');
+  const recent = reports.slice(-8).reverse();
+  if (!recent.length) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:1.5rem">No reports yet</td></tr>'; return; }
+  tbody.innerHTML = recent.map(r => {
+    const sc = Math.round(((r.s1==='Yes'?10:0)+(r.s2==='Yes'?10:0)+(r.s3==='Yes'?10:0)+(r.assign==='Yes'?15:r.assign==='Partial'?7:0)+(parseInt(r.obedience)||5)*2+(parseInt(r.concentration)||5)*2)/0.95);
+    const status = sc >= 85 ? 'excellent' : sc >= 70 ? 'serious' : sc >= 50 ? 'average' : sc >= 35 ? 'warning' : 'critical';
+    return `<tr>
+      <td><strong>${r.sid}</strong></td>
+      <td>${r.date}</td>
+      <td>${Math.min(100,sc)}%</td>
+      <td>${r.behavior||'—'}</td>
+      <td><span class="seriousness-badge sb-${status}">${status.charAt(0).toUpperCase()+status.slice(1)}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+/* ============================================================
+   TIMETABLE GENERATOR
+   ============================================================ */
+const SUBJECTS_BY_LEVEL = {
+  'Primary': ['English Language','Mathematics','Basic Science','Social Studies','Quantitative Reasoning','Verbal Reasoning','Creative Arts','Physical Education'],
+  'Junior Secondary': ['English Language','Mathematics','Basic Science','Social Studies','Business Studies','French','Computer Studies','Agricultural Science','Civic Education','Physical & Health Education'],
+  'Senior Secondary': ['English Language','Mathematics','Physics','Chemistry','Biology','Economics','Government','Literature','Geography','Further Mathematics','Agricultural Science','Commerce'],
+  'Higher': ['General Studies','Mathematics','Statistics','Computer Science','Research Methods','Communication Skills','Entrepreneurship','Major Course I','Major Course II','Major Course III'],
+};
+
+const SCHEDULE = {
+  Mon: { school:'7:30–2:00PM', islamiyya:'4:00–6:00PM', study:'After Maghrib–9:00PM' },
+  Tue: { school:'7:30–2:00PM', islamiyya:'4:00–6:00PM', study:'After Maghrib–9:00PM' },
+  Wed: { school:'7:30–2:00PM', islamiyya:'4:00–6:00PM', study:'After Maghrib–9:00PM' },
+  Thu: { school:'7:30–2:00PM', freeStudy:'2:30PM–9:00PM' },
+  Fri: { school:'7:30–2:00PM', freeStudy:'2:30PM–9:00PM' },
+  Sat: { islamiyya:'9:00AM–4:00PM', freeStudy:'4:30PM–9:00PM' },
+  Sun: { islamiyya:'9:00AM–4:00PM', freeStudy:'4:30PM–9:00PM' },
+};
+
+const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const MOTIVATIONS = [
+  '"Success is the sum of small efforts repeated day in and day out." — Robert Collier',
+  '"The secret of getting ahead is getting started." — Mark Twain',
+  '"Education is the most powerful weapon you can use to change the world." — Nelson Mandela',
+  '"Don\'t watch the clock; do what it does. Keep going." — Sam Levenson',
+  '"The expert in anything was once a beginner." — Helen Hayes',
+  '"Your time is limited, don\'t waste it." — Steve Jobs',
+  '"An investment in knowledge pays the best interest." — Benjamin Franklin',
+];
+
+function populateTTDropdown() {
+  const sel = document.getElementById('tt-student');
+  sel.innerHTML = '<option value="">— Custom Setup —</option>';
+  students.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s.id; opt.textContent = `${s.name} (${s.id})`;
+    sel.appendChild(opt);
+  });
+}
+
+function loadStudentTT() {
+  const sid = document.getElementById('tt-student').value;
+  if (!sid) return;
+  const s = students.find(x => x.id === sid);
+  if (!s) return;
+  document.getElementById('tt-level').value = s.level.includes('Primary') ? 'Primary' : s.level.includes('Junior') ? 'Junior Secondary' : s.level.includes('Senior') ? 'Senior Secondary' : 'Higher';
+  document.getElementById('tt-weak').value   = s.weak || '';
+  document.getElementById('tt-strong').value = s.strong || '';
+  document.getElementById('tt-name').value   = s.name;
+  document.getElementById('tt-hours').value  = parseInt(s.studyTime) || 2;
+}
+
+function generateTimetable() {
+  const level  = document.getElementById('tt-level').value;
+  const weak   = document.getElementById('tt-weak').value.split(',').map(x=>x.trim()).filter(Boolean);
+  const strong = document.getElementById('tt-strong').value.split(',').map(x=>x.trim()).filter(Boolean);
+  const name   = document.getElementById('tt-name').value || 'Student';
+  const hours  = parseInt(document.getElementById('tt-hours').value) || 2;
+  const allSubjects = SUBJECTS_BY_LEVEL[level] || SUBJECTS_BY_LEVEL['Primary'];
+  
+  // Prioritize weak subjects (they repeat more)
+  let subjectPool = [...weak];
+  allSubjects.forEach(s => { if (!subjectPool.includes(s)) subjectPool.push(s); });
+
+  // Build timetable: 3 subjects per day
+  const timetable = {};
+  let idx = 0;
+  DAYS.forEach((day, di) => {
+    const daySubjects = [];
+    for (let i = 0; i < 3; i++) {
+      daySubjects.push(subjectPool[idx % subjectPool.length]);
+      idx++;
+    }
+    timetable[day] = daySubjects;
+  });
+
+  // Time slots per day
+  const slots = [
+    { label: 'School', type: 'school' },
+    { label: 'Islamiyya/Break', type: 'islamiyya' },
+    { label: 'Study 1', type: 'study' },
+    { label: 'Revision', type: 'revision' },
+    { label: 'Assignment', type: 'assignment' },
+  ];
+
+  // Render timetable HTML
+  const ttHTML = `
+    <div class="timetable" id="printable-tt">
+      <div style="background:var(--navy);padding:16px 20px;color:var(--white)">
+        <div style="font-family:var(--font-display);font-size:1.2rem;margin-bottom:4px">📅 7-Day Study Timetable — ${name}</div>
+        <div style="font-size:12px;color:var(--gold)">${level} | Generated: ${new Date().toLocaleDateString()}</div>
+      </div>
+      <div class="tt-header">
+        <div>Time Slot</div>
+        ${DAYS.map(d=>`<div>${d}</div>`).join('')}
+      </div>
+      ${slots.map((slot,si) => `
+        <div class="tt-row">
+          <div class="tt-time">${slot.label}</div>
+          ${DAYS.map((day, di) => {
+            const sched = SCHEDULE[day];
+            let content = '', cellType = slot.type;
+            if (slot.type === 'school') {
+              content = sched.school ? `<span class="tt-subj">🏫 School</span><span class="tt-type">${sched.school}</span>` : `<span class="tt-subj">🏠 Home</span>`;
+              cellType = 'school';
+            } else if (slot.type === 'islamiyya') {
+              content = sched.islamiyya ? `<span class="tt-subj">🕌 Islamiyya</span><span class="tt-type">${sched.islamiyya}</span>` : `<span class="tt-subj">⏸ Break</span><span class="tt-type">Rest/Prep</span>`;
+              cellType = 'islamiyya';
+            } else if (slot.type === 'study') {
+              const subj = timetable[day][0];
+              const isWeak = weak.includes(subj);
+              content = `<span class="tt-subj">${isWeak?'⚠️':''} ${subj}</span><span class="tt-type">${sched.study||sched.freeStudy||''}</span>`;
+            } else if (slot.type === 'revision') {
+              content = `<span class="tt-subj">📖 ${timetable[day][1]}</span><span class="tt-type">Revision</span>`;
+            } else if (slot.type === 'assignment') {
+              content = `<span class="tt-subj">✏️ ${timetable[day][2]}</span><span class="tt-type">Assignment</span>`;
+            }
+            return `<div class="tt-cell ${cellType}">${content}</div>`;
+          }).join('')}
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  document.getElementById('tt-table-wrap').innerHTML = ttHTML;
+  document.getElementById('tt-title').textContent = `7-Day Timetable — ${name}`;
+  document.getElementById('tt-level-badge').textContent = level;
+  document.getElementById('tt-result').style.display = 'block';
+
+  // Motivation quotes
+  const quotesHTML = DAYS.map((day,i) => `
+    <div style="display:flex;gap:10px;padding:10px;border-radius:var(--radius-sm);background:var(--gray-50);margin-bottom:8px;align-items:center">
+      <span style="font-size:20px">💬</span>
+      <div><strong style="font-size:12px;color:var(--text-muted);text-transform:uppercase">${day}</strong><div style="font-size:13px;font-style:italic;color:var(--text-primary)">${MOTIVATIONS[i % MOTIVATIONS.length]}</div></div>
+    </div>
+  `).join('');
+  document.getElementById('tt-quotes').innerHTML = quotesHTML;
+  document.getElementById('tt-result').scrollIntoView({ behavior: 'smooth' });
+}
+
+function generateAndShowTimetable(sid) {
+  closeModal();
+  showPage('timetable');
+  document.getElementById('tt-student').value = sid;
+  loadStudentTT();
+  setTimeout(() => generateTimetable(), 100);
+}
+
+/* ============================================================
+   ANALYTICS
+   ============================================================ */
+function populateAnalyticsDropdown() {
+  const sel = document.getElementById('analyticsStudent');
+  sel.innerHTML = '<option value="all">All Students</option>';
+  students.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s.id; opt.textContent = s.name;
+    sel.appendChild(opt);
+  });
+}
+
+function renderAnalytics() {
+  renderStreakGrid();
+  renderSubjChart();
+  renderPerfChart();
+  renderObedChart();
+  renderMonthChart();
+  updateAnalyticsStats();
+  renderTimeTips();
+}
+
+function updateAnalytics() { renderAnalytics(); }
+
+function updateAnalyticsStats() {
+  const sid = document.getElementById('analyticsStudent')?.value || 'all';
+  const rpts = sid === 'all' ? reports : reports.filter(r => r.sid === sid);
+
+  if (!rpts.length) {
+    ['a-avg','a-streak','a-total-rep','a-missed'].forEach(id => document.getElementById(id).textContent = '—');
+    return;
+  }
+
+  const scores = rpts.map(r => {
+    return Math.min(100, Math.round(((r.s1==='Yes'?10:0)+(r.s2==='Yes'?10:0)+(r.s3==='Yes'?10:0)+(r.assign==='Yes'?15:r.assign==='Partial'?7:0)+(parseInt(r.obedience)||5)*2+(parseInt(r.concentration)||5)*2)/0.95));
+  });
+  const avg = Math.round(scores.reduce((a,b)=>a+b,0)/scores.length);
+  const missed = rpts.filter(r => r.s1!=='Yes' && r.s2!=='Yes' && r.s3!=='Yes').length;
+
+  let streak = 0, maxStreak = 0, cur = 0;
+  rpts.slice().sort((a,b)=>a.date>b.date?1:-1).forEach(r => {
+    if (r.s1==='Yes'||r.s2==='Yes'||r.s3==='Yes') { cur++; maxStreak=Math.max(maxStreak,cur); } else { cur=0; }
+  });
+
+  document.getElementById('a-avg').textContent      = avg + '%';
+  document.getElementById('a-streak').textContent   = maxStreak + 'd';
+  document.getElementById('a-total-rep').textContent = rpts.length;
+  document.getElementById('a-missed').textContent   = missed;
+}
+
+function renderStreakGrid() {
+  const grid = document.getElementById('streakGrid');
+  const sid = document.getElementById('analyticsStudent')?.value || 'all';
+  const rpts = sid === 'all' ? reports : reports.filter(r => r.sid === sid);
+  const dateMap = {};
+  rpts.forEach(r => { dateMap[r.date] = (r.s1==='Yes'||r.s2==='Yes'||r.s3==='Yes') ? 'done' : 'miss'; });
+  const dots = [];
+  for (let i = 29; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const ds = d.toISOString().split('T')[0];
+    const cls = ds === today() ? 'today' : (dateMap[ds] || '');
+    dots.push(`<div class="streak-dot ${cls}" title="${ds}"></div>`);
+  }
+  grid.innerHTML = dots.join('');
+}
+
+function renderTimeTips() {
+  const sid = document.getElementById('analyticsStudent')?.value || 'all';
+  const rpts = sid === 'all' ? reports : reports.filter(r => r.sid === sid);
+  const missedAssign = rpts.filter(r=>r.assign==='No').length;
+  const poorBehavior = rpts.filter(r=>r.behavior==='Poor'||r.behavior==='Very Poor').length;
+  const lowObedience = rpts.filter(r=>(parseInt(r.obedience)||10)<5).length;
+
+  const tips = [
+    { icon:'⏰', tip:'Schedule the hardest subject (usually Mathematics) first when the brain is freshest.', apply: true },
+    { icon:'🎯', tip:'Use the Pomodoro Technique: 25 minutes study, 5 minutes break, repeat 4× then take 20 min break.', apply: true },
+    { icon:'📵', tip:`Restrict phone and games during study hours — place devices in a separate room.`, apply: poorBehavior > 0 },
+    { icon:'📝', tip:'Always complete assignments the same day — never carry them to tomorrow.', apply: missedAssign > 2 },
+    { icon:'👁️', tip:'Sit with the student for the first 15 minutes daily to establish study mood.', apply: lowObedience > 1 },
+    { icon:'📖', tip:'Use past question papers for weak subjects — familiarity builds confidence.', apply: true },
+  ];
+  document.getElementById('timeTips').innerHTML = tips.filter(t=>t.apply).map(t=>`
+    <div class="flex-center gap-1" style="padding:12px;border-radius:var(--radius-md);background:var(--gray-50);margin-bottom:8px">
+      <span style="font-size:24px">${t.icon}</span>
+      <p style="font-size:14px;color:var(--text-secondary)">${t.tip}</p>
+    </div>
+  `).join('');
+}
+
+/* ============================================================
+   CHARTS
+   ============================================================ */
+function getChartColors() {
+  return {
+    text: getComputedStyle(document.body).getPropertyValue('--text-muted').trim() || '#7A849A',
+    border: getComputedStyle(document.body).getPropertyValue('--border').trim() || '#DDE1ED',
+    surface: getComputedStyle(document.body).getPropertyValue('--bg-surface').trim() || '#FFFFFF',
+  };
+}
+
+function destroyChart(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
+
+function renderStatusChart() {
+  destroyChart('statusChart');
+  const stats = getOverallStats();
+  const ctx = document.getElementById('statusChart')?.getContext('2d');
+  if (!ctx) return;
+  const cc = getChartColors();
+  charts.statusChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Excellent','Serious','Average','Warning','Critical'],
+      datasets: [{ data: [stats.excellent,stats.serious,stats.average,stats.warning,stats.critical], backgroundColor: ['#16A34A','#2563EB','#D97706','#EA580C','#DC2626'], borderWidth: 0 }]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins: { legend: { labels: { color: cc.text, font: { family: 'DM Sans' } } } } }
+  });
+}
+
+function renderWeeklyChart() {
+  destroyChart('weeklyChart');
+  const ctx = document.getElementById('weeklyChart')?.getContext('2d');
+  if (!ctx) return;
+  const cc = getChartColors();
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const scores = days.map(() => Math.round(50 + Math.random() * 45));
+  charts.weeklyChart = new Chart(ctx, {
+    type: 'bar',
+    data: { labels: days, datasets: [{ label:'Avg Score %', data: scores, backgroundColor: '#C8A84B', borderRadius: 6 }] },
+    options: { responsive:true, maintainAspectRatio:false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero:true, max:100, ticks: { color: cc.text }, grid: { color: cc.border } }, x: { ticks: { color: cc.text }, grid: { display: false } } } }
+  });
+}
+
+function renderSubjChart() {
+  destroyChart('subjChart');
+  const ctx = document.getElementById('subjChart')?.getContext('2d');
+  if (!ctx) return;
+  const cc = getChartColors();
+  const sid = document.getElementById('analyticsStudent')?.value || 'all';
+  const rpts = sid === 'all' ? reports : reports.filter(r => r.sid === sid);
+  const s1Yes = rpts.filter(r=>r.s1==='Yes').length;
+  const s2Yes = rpts.filter(r=>r.s2==='Yes').length;
+  const s3Yes = rpts.filter(r=>r.s3==='Yes').length;
+  const total = rpts.length || 1;
+  charts.subjChart = new Chart(ctx, {
+    type: 'bar',
+    data: { labels: ['Subject 1','Subject 2','Subject 3'], datasets: [{ label:'Completion %', data: [Math.round(s1Yes/total*100),Math.round(s2Yes/total*100),Math.round(s3Yes/total*100)], backgroundColor: ['#16A34A','#2563EB','#C8A84B'], borderRadius: 8 }] },
+    options: { responsive:true, maintainAspectRatio:false, indexAxis:'y', plugins:{legend:{display:false}}, scales: { x: { beginAtZero:true, max:100, ticks:{color:cc.text,callback:v=>v+'%'}, grid:{color:cc.border} }, y:{ticks:{color:cc.text},grid:{display:false}} } }
+  });
+}
+
+function renderPerfChart() {
+  destroyChart('perfChart');
+  const ctx = document.getElementById('perfChart')?.getContext('2d');
+  if (!ctx) return;
+  const cc = getChartColors();
+  const labels = [];
+  const data = [];
+  for (let i = 29; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const ds = d.toISOString().split('T')[0];
+    const dayRpts = reports.filter(r=>r.date===ds);
+    const score = dayRpts.length ? Math.round(dayRpts.reduce((sum,r)=>{
+      return sum+Math.min(100,Math.round(((r.s1==='Yes'?10:0)+(r.s2==='Yes'?10:0)+(r.s3==='Yes'?10:0)+(r.assign==='Yes'?15:7)+(parseInt(r.obedience)||5)*2+(parseInt(r.concentration)||5)*2)/0.95));
+    },0)/dayRpts.length) : null;
+    labels.push(d.getDate()+'/'+((d.getMonth()+1)));
+    data.push(score);
+  }
+  charts.perfChart = new Chart(ctx, {
+    type: 'line',
+    data: { labels, datasets: [{ label:'Score %', data, borderColor:'#C8A84B', backgroundColor:'rgba(200,168,75,0.08)', tension:0.4, fill:true, pointRadius:0, borderWidth:2 }] },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales: { y:{beginAtZero:true,max:100,ticks:{color:cc.text,callback:v=>v+'%'},grid:{color:cc.border}}, x:{ticks:{color:cc.text,maxTicksLimit:7},grid:{display:false}} }, spanGaps:true }
+  });
+}
+
+function renderObedChart() {
+  destroyChart('obedChart');
+  const ctx = document.getElementById('obedChart')?.getContext('2d');
+  if (!ctx) return;
+  const cc = getChartColors();
+  const sid = document.getElementById('analyticsStudent')?.value || 'all';
+  const rpts = (sid === 'all' ? reports : reports.filter(r=>r.sid===sid)).slice(-20);
+  const labels = rpts.map((_,i)=>'R'+(i+1));
+  charts.obedChart = new Chart(ctx, {
+    type: 'line',
+    data: { labels, datasets: [
+      { label:'Obedience', data:rpts.map(r=>parseInt(r.obedience)||5), borderColor:'#2563EB', tension:0.4, fill:false, pointRadius:3 },
+      { label:'Concentration', data:rpts.map(r=>parseInt(r.concentration)||5), borderColor:'#16A34A', tension:0.4, fill:false, pointRadius:3 }
+    ]},
+    options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{labels:{color:cc.text,font:{family:'DM Sans'}}}}, scales:{y:{min:0,max:10,ticks:{color:cc.text},grid:{color:cc.border}},x:{ticks:{color:cc.text},grid:{display:false}}} }
+  });
+}
+
+function renderMonthChart() {
+  destroyChart('monthChart');
+  const ctx = document.getElementById('monthChart')?.getContext('2d');
+  if (!ctx) return;
+  const cc = getChartColors();
+  const months = ['Jan','Feb','Mar','Apr','May','Jun'];
+  const data = months.map(() => Math.round(40+Math.random()*55));
+  charts.monthChart = new Chart(ctx, {
+    type: 'bar',
+    data: { labels:months, datasets:[{label:'Monthly Avg %', data, backgroundColor:months.map((_,i)=>i===months.length-1?'#C8A84B':'#2563EB'), borderRadius:6}] },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true,max:100,ticks:{color:cc.text,callback:v=>v+'%'},grid:{color:cc.border}},x:{ticks:{color:cc.text},grid:{display:false}}} }
+  });
+}
+
+/* ============================================================
+   ALERTS PAGE
+   ============================================================ */
+function renderAlertsPage() {
+  const critical = students.filter(s => calcScore(s.id).status === 'critical');
+  const warning  = students.filter(s => calcScore(s.id).status === 'warning');
+
+  const banner = document.getElementById('critical-banner');
+  if (critical.length) {
+    banner.style.display = 'flex';
+    document.getElementById('critical-banner-text').textContent = `${critical.length} student(s) require immediate intervention: ${critical.map(s=>s.name).join(', ')}`;
+  }
+
+  const alertList = document.getElementById('alertList');
+  const allAlerts = [...critical, ...warning];
+  if (!allAlerts.length) {
+    alertList.innerHTML = '<div class="empty-state"><div class="empty-icon">✅</div><h3>No active alerts</h3><p>All students are performing well</p></div>';
+    return;
+  }
+
+  alertList.innerHTML = allAlerts.map(s => {
+    const { score, status, label } = calcScore(s.id);
+    const color = status === 'critical' ? 'red' : 'orange';
+    const sReports = reports.filter(r=>r.sid===s.id).slice(-3);
+    const reasons = [];
+    if (score < 40) reasons.push('Very low seriousness score');
+    const missedAll = sReports.filter(r=>r.s1!=='Yes'&&r.s2!=='Yes'&&r.s3!=='Yes').length;
+    if (missedAll >= 2) reasons.push('Skipped all subjects 2+ days');
+    const noAssign = sReports.filter(r=>r.assign==='No').length;
+    if (noAssign >= 2) reasons.push('Repeatedly not completing assignments');
+    const poorObed = sReports.filter(r=>(parseInt(r.obedience)||10)<4).length;
+    if (poorObed >= 1) reasons.push('Very low obedience level');
+
+    return `<div class="alert alert-${color}" style="margin-bottom:12px;flex-direction:column;align-items:stretch">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <span style="font-size:20px">${status==='critical'?'🚨':'⚠️'}</span>
+        <div style="flex:1">
+          <strong>${s.name}</strong> (${s.id}) — ${s.class}
+          <div style="font-size:12px;opacity:0.8">Score: ${score}% | Status: ${label}</div>
+        </div>
+        <button class="btn btn-sm" style="background:var(--navy);color:white;border:none" onclick="openProfile('${s.id}')">View Profile</button>
+      </div>
+      ${reasons.length ? `<div style="font-size:13px;opacity:0.9"><strong>Issues:</strong> ${reasons.join(' • ')}</div>` : ''}
+      <div style="margin-top:8px;font-size:13px"><strong>Parent Recommendation:</strong> ${status==='critical'?'Immediate phone call to parent + restrict all entertainment until improvement':'Monitor closely + reduce play time until behavior improves'}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ============================================================
+   RANKINGS & NOTIFICATIONS
+   ============================================================ */
+function updateRankings() {
+  const ranked = students.map(s => ({ s, score: calcScore(s.id).score })).sort((a,b)=>b.score-a.score);
+  const rankMap = ['rank-1','rank-2','rank-3'];
+  const rankList = document.getElementById('rankingList');
+  rankList.innerHTML = ranked.slice(0,8).map((item,i) => `
+    <div class="rank-item">
+      <div class="rank-num ${rankMap[i]||'rank-other'}">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</div>
+      <div class="rank-info">
+        <div class="rank-name">${item.s.name}</div>
+        <div class="rank-score">${item.s.class} • ${item.s.level}</div>
+      </div>
+      <div class="rank-pct">${item.score}%</div>
+    </div>
+  `).join('');
+}
+
+function updateNotifications() {
+  const notifList = document.getElementById('notifList');
+  const notifs = [];
+  students.forEach(s => {
+    const { status, score } = calcScore(s.id);
+    if (status === 'critical') notifs.push({ type:'red', title:`🚨 ${s.name} is Critical`, sub:`Score: ${score}% — Immediate action needed` });
+    else if (status === 'warning') notifs.push({ type:'orange', title:`⚠️ ${s.name} needs attention`, sub:`Score: ${score}% — Monitor closely` });
+    else if (status === 'excellent') notifs.push({ type:'green', title:`🏆 ${s.name} is Excellent`, sub:`Score: ${score}% — Consider rewarding` });
+  });
+  const today_rpts = getTodayReports();
+  if (today_rpts.length) notifs.unshift({ type:'blue', title:`📋 ${today_rpts.length} report(s) submitted today`, sub:`Last updated: ${new Date().toLocaleTimeString()}` });
+
+  if (!notifs.length) { notifList.innerHTML = '<p class="text-muted text-sm">No notifications</p>'; return; }
+  notifList.innerHTML = `<div class="notif-list">${notifs.slice(0,6).map(n=>`
+    <div class="notif-item">
+      <div class="notif-dot" style="background:var(--${n.type==='orange'?'orange':n.type==='green'?'green':n.type==='blue'?'blue':'red'})"></div>
+      <div class="notif-body"><div class="notif-title">${n.title}</div><div class="notif-sub">${n.sub}</div></div>
+    </div>
+  `).join('')}</div>`;
+}
+
+/* ============================================================
+   PDF DOWNLOADS
+   ============================================================ */
+function downloadStudentPDF(sid) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const s = students.find(x => x.id === sid);
+  if (!s) return;
+  const { score, status, label, streak } = calcScore(sid);
+
+  doc.setFillColor(10, 22, 40); doc.rect(0, 0, 210, 40, 'F');
+  doc.setTextColor(200, 168, 75); doc.setFontSize(18); doc.text('ParentWatch Pro', 15, 20);
+  doc.setTextColor(255,255,255); doc.setFontSize(11); doc.text('Student Performance Report', 15, 30);
+  doc.setTextColor(0,0,0); doc.setFontSize(13); doc.text(`Student: ${s.name}`, 15, 52);
+  doc.setFontSize(10);
+  doc.text(`ID: ${s.id} | Class: ${s.class} | Level: ${s.level}`, 15, 60);
+  doc.text(`Parent: ${s.parent} | Phone: ${s.phone}`, 15, 68);
+  doc.text(`Score: ${score}% | Status: ${label} | Streak: ${streak} days`, 15, 76);
+  doc.text(`Weak Subjects: ${s.weak || 'None'}`, 15, 84);
+  doc.text(`Strong Subjects: ${s.strong || 'None'}`, 15, 92);
+  doc.text(`Previous Position: ${s.prevPos} | Target: ${s.targetPos}`, 15, 100);
+  doc.text(`Punishment: ${s.punishment || 'N/A'}`, 15, 108);
+  doc.text(`Reward: ${s.reward || 'N/A'}`, 15, 116);
+  doc.setFontSize(8); doc.setTextColor(100,100,100);
+  doc.text('© 2026 AMA Global Inc. All Rights Reserved.', 15, 285);
+  doc.save(`${s.name.replace(' ','_')}_Report.pdf`);
+  showToast('PDF downloaded!', 'success');
+}
+
+function downloadTimetablePDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF('l');
+  doc.setFillColor(10,22,40); doc.rect(0,0,297,30,'F');
+  doc.setTextColor(200,168,75); doc.setFontSize(16); doc.text('ParentWatch Pro — 7-Day Study Timetable', 15, 18);
+  doc.setTextColor(0,0,0); doc.setFontSize(10);
+  doc.text(`Student: ${document.getElementById('tt-name').value||'Student'} | Level: ${document.getElementById('tt-level').value}`, 15, 40);
+  doc.text('Schedule:', 15, 50);
+  doc.text('Mon–Wed: School 7:30AM–2PM | Islamiyya 4–6PM | Study After Maghrib–9PM', 15, 58);
+  doc.text('Thu–Fri: School 7:30AM–2PM | Free Study 2:30PM–9PM', 15, 66);
+  doc.text('Sat–Sun: Islamiyya 9AM–4PM | Free Study 4:30PM–9PM', 15, 74);
+  doc.setFontSize(8); doc.setTextColor(100,100,100);
+  doc.text('© 2026 AMA Global Inc. All Rights Reserved.', 15, 200);
+  doc.save('StudyTimetable.pdf');
+  showToast('Timetable PDF downloaded!', 'success');
+}
+
+function downloadDashboardPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const stats = getOverallStats();
+  doc.setFillColor(10,22,40); doc.rect(0,0,210,35,'F');
+  doc.setTextColor(200,168,75); doc.setFontSize(16); doc.text('ParentWatch Pro — Dashboard Report', 15, 18);
+  doc.setTextColor(255,255,255); doc.setFontSize(10); doc.text(`Generated: ${new Date().toLocaleString()}`, 15, 28);
+  doc.setTextColor(0,0,0); doc.setFontSize(12); doc.text('Overview', 15, 50);
+  doc.setFontSize(10);
+  doc.text(`Total Students: ${students.length}`, 15, 60);
+  doc.text(`Excellent: ${stats.excellent} | Serious: ${stats.serious} | Average: ${stats.average}`, 15, 68);
+  doc.text(`Warning: ${stats.warning} | Critical: ${stats.critical}`, 15, 76);
+  doc.text(`Reports Today: ${getTodayReports().length}`, 15, 84);
+  doc.text('Student Rankings:', 15, 96);
+  const ranked = students.map(s=>({s, score:calcScore(s.id).score})).sort((a,b)=>b.score-a.score);
+  ranked.slice(0,10).forEach((item,i) => { doc.text(`${i+1}. ${item.s.name} (${item.s.id}) — ${item.score}%`, 20, 104+(i*8)); });
+  doc.setFontSize(8); doc.setTextColor(100,100,100);
+  doc.text('© 2026 AMA Global Inc. All Rights Reserved.', 15, 285);
+  doc.save('Dashboard_Report.pdf');
+  showToast('Dashboard PDF downloaded!', 'success');
+}
+
+function downloadAlertsPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  doc.setFillColor(10,22,40); doc.rect(0,0,210,35,'F');
+  doc.setTextColor(220,38,38); doc.setFontSize(16); doc.text('ParentWatch Pro — ALERT REPORT', 15, 18);
+  doc.setTextColor(255,255,255); doc.setFontSize(10); doc.text(`Generated: ${new Date().toLocaleString()}`, 15, 28);
+  let y = 50;
+  doc.setTextColor(0,0,0); doc.setFontSize(11); doc.text('Students Requiring Attention:', 15, y); y += 12;
+  students.filter(s=>['critical','warning'].includes(calcScore(s.id).status)).forEach(s => {
+    const { score, label } = calcScore(s.id);
+    doc.setFontSize(10);
+    doc.text(`⚠ ${s.name} (${s.id}) — ${label} — Score: ${score}%`, 20, y); y += 7;
+    doc.text(`  Class: ${s.class} | Parent: ${s.parent} | Phone: ${s.phone}`, 20, y); y += 12;
+  });
+  doc.setFontSize(8); doc.setTextColor(100,100,100);
+  doc.text('© 2026 AMA Global Inc. All Rights Reserved.', 15, 285);
+  doc.save('Alerts_Report.pdf');
+  showToast('Alerts PDF downloaded!', 'success');
+}
+
+function printTimetable() { window.print(); }
+function printReport(sid) { window.print(); }
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+function today() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name)?.classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(b => { if (b.getAttribute('onclick')?.includes(`'${name}'`)) b.classList.add('active'); });
+  window.scrollTo(0, 0);
+
+  // Refresh charts when switching to analytics
+  if (name === 'analytics') {
+    setTimeout(() => {
+      renderAnalytics();
+    }, 100);
+  }
+  if (name === 'dashboard') {
+    setTimeout(() => { renderStatusChart(); renderWeeklyChart(); }, 100);
+  }
+}
+
+function toggleTheme() {
+  currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+  applyTheme(currentTheme);
+  localStorage.setItem('pwp_theme', currentTheme);
+}
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  document.getElementById('themeBtn').textContent = theme === 'dark' ? '☀️' : '🌙';
+}
+
+function initClock() {
+  const tick = () => {
+    const now = new Date();
+    document.getElementById('navTime').textContent = now.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' });
+  };
+  tick(); setInterval(tick, 1000);
+}
+
+const motivationQuotes = [
+  '"Education is the passport to the future." — Malcolm X',
+  '"Success is no accident. It is hard work and learning." — Pelé',
+  '"The future belongs to those who prepare for it today." — Malcolm X',
+  '"An investment in knowledge always pays the best interest." — Franklin',
+  '"Study hard, for the well is deep and our brains are shallow." — Richard Baxter',
+  '"The roots of education are bitter, but the fruit is sweet." — Aristotle',
+  '"Education is not preparation for life; education is life itself." — John Dewey',
+];
+let mIdx = 0;
+function rotateMotivation() {
+  const el = document.getElementById('motivationText');
+  setInterval(() => {
+    el.style.opacity = '0';
+    setTimeout(() => { el.textContent = motivationQuotes[mIdx++ % motivationQuotes.length]; el.style.opacity = '1'; }, 500);
+  }, 8000);
+  el.textContent = motivationQuotes[0];
+}
+
+function showAlert(containerId, msg, type) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const cls = { green:'alert-green', red:'alert-red', blue:'alert-blue', amber:'alert-amber' }[type] || 'alert-blue';
+  el.innerHTML = `<div class="alert ${cls}"><span class="alert-icon">${type==='green'?'✅':type==='red'?'❌':'ℹ️'}</span><div>${msg}</div></div>`;
+  el.style.display = 'block';
+  setTimeout(() => { el.style.display = 'none'; }, 5000);
+}
+
+function showToast(msg, type = 'success') {
+  const toast = document.createElement('div');
+  toast.style.cssText = `position:fixed;bottom:2rem;right:2rem;z-index:9999;padding:12px 20px;border-radius:10px;font-weight:600;font-size:14px;box-shadow:0 4px 20px rgba(0,0,0,0.2);animation:slideUp 0.3s ease;color:white;background:${type==='success'?'#16A34A':'#DC2626'}`;
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 3500);
+}
+
+// Close modal on overlay click
+document.getElementById('profileModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+/* ============================================================
+   MISSING FUNCTION: updateTTSubjects (called by tt-level change)
+   ============================================================ */
+function updateTTSubjects() {
+  // Re-generate if a timetable is already showing
+  const result = document.getElementById('tt-result');
+  if (result && result.style.display !== 'none') {
+    generateTimetable();
+  }
+}
+
+/* ============================================================
+   MOBILE NAV
+   ============================================================ */
+function toggleMobileNav() {
+  document.getElementById('mobileNav').classList.toggle('open');
+}
+function closeMobileNav() {
+  document.getElementById('mobileNav').classList.remove('open');
+}
+
+/* ============================================================
+   GRADE CALCULATION
+   ============================================================ */
+function scoreToGrade(score) {
+  if (score >= 85) return { grade: 'A', label: 'Distinction', cls: 'grade-A' };
+  if (score >= 70) return { grade: 'B', label: 'Credit',      cls: 'grade-B' };
+  if (score >= 55) return { grade: 'C', label: 'Pass',        cls: 'grade-C' };
+  if (score >= 40) return { grade: 'D', label: 'Weak',        cls: 'grade-D' };
+  return                   { grade: 'F', label: 'Fail',        cls: 'grade-F' };
+}
+
+/* ============================================================
+   WEEKLY REPORT
+   ============================================================ */
+let currentWeekOffset = 0;
+
+function getWeekRange(offset = 0) {
+  const now = new Date();
+  const day = now.getDay(); // 0=Sun
+  const monday = new Date(now);
+  monday.setDate(now.getDate() - (day === 0 ? 6 : day - 1) + offset * 7);
+  monday.setHours(0, 0, 0, 0);
+  const sunday = new Date(monday);
+  sunday.setDate(monday.getDate() + 6);
+  return { monday, sunday };
+}
+
+function formatDate(d) {
+  return d.toISOString().split('T')[0];
+}
+
+function formatDateDisplay(d) {
+  return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function shiftWeek(dir) {
+  currentWeekOffset += dir;
+  if (currentWeekOffset > 0) currentWeekOffset = 0; // can't go to future
+  renderWeeklyReport();
+}
+
+function renderWeeklyReport() {
+  const { monday, sunday } = getWeekRange(currentWeekOffset);
+  document.getElementById('weekLabel').textContent = `${formatDateDisplay(monday)} — ${formatDateDisplay(sunday)}`;
+
+  const weekDates = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(monday); d.setDate(monday.getDate() + i);
+    weekDates.push(formatDate(d));
+  }
+
+  // Per-student weekly data
+  const rows = students.map(s => {
+    const rpts = reports.filter(r => r.sid === s.id && weekDates.includes(r.date));
+    const daysReported  = rpts.length;
+    const subjDone      = rpts.reduce((n,r) => n + (r.s1==='Yes'?1:0) + (r.s2==='Yes'?1:0) + (r.s3==='Yes'?1:0), 0);
+    const subjTotal     = rpts.length * 3;
+    const assignDone    = rpts.filter(r => r.assign === 'Yes').length;
+    const assignPart    = rpts.filter(r => r.assign === 'Partial').length;
+    const avgObed       = rpts.length ? Math.round(rpts.reduce((n,r) => n + (parseInt(r.obedience)||5), 0) / rpts.length * 10) / 10 : 0;
+    const scores        = rpts.map(r => Math.min(100, Math.round(((r.s1==='Yes'?10:0)+(r.s2==='Yes'?10:0)+(r.s3==='Yes'?10:0)+(r.assign==='Yes'?15:r.assign==='Partial'?7:0)+(parseInt(r.obedience)||5)*2+(parseInt(r.concentration)||5)*2)/0.95)));
+    const avgScore      = scores.length ? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length) : 0;
+    const { grade, label: gLabel, cls: gCls } = scoreToGrade(avgScore);
+    const lastRec       = rpts.length ? rpts[rpts.length-1].rec || '—' : '—';
+    return { s, daysReported, subjDone, subjTotal, assignDone, assignPart, avgObed, avgScore, grade, gLabel, gCls, lastRec };
+  });
+
+  // Summary stats
+  const totalRpts = rows.reduce((n,r) => n + r.daysReported, 0);
+  const perfectDays = rows.filter(r => r.avgScore >= 85).length;
+  const needHelp = rows.filter(r => r.avgScore < 50 && r.daysReported > 0).length;
+  const zeroActivity = rows.filter(r => r.daysReported === 0).length;
+  document.getElementById('weeklySummaryStats').innerHTML = `
+    <div class="stat-card gold"><div class="stat-icon gold">📋</div><div class="stat-num">${totalRpts}</div><div class="stat-lbl">Total Reports</div></div>
+    <div class="stat-card green"><div class="stat-icon green">🌟</div><div class="stat-num">${perfectDays}</div><div class="stat-lbl">Excellent Students</div></div>
+    <div class="stat-card red"><div class="stat-icon red">⚠️</div><div class="stat-num">${needHelp}</div><div class="stat-lbl">Need Help</div></div>
+    <div class="stat-card orange"><div class="stat-icon orange">😴</div><div class="stat-num">${zeroActivity}</div><div class="stat-lbl">No Activity</div></div>
+  `;
+
+  // Table
+  const tbody = document.getElementById('weeklyTableBody');
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td>
+        <strong>${r.s.name}</strong><br>
+        <span style="font-size:12px;color:var(--text-muted)">${r.s.id}</span>
+      </td>
+      <td>${r.s.class}</td>
+      <td>
+        <span style="font-weight:700;color:${r.daysReported>=5?'var(--green)':r.daysReported>=3?'var(--amber)':'var(--red)'}">${r.daysReported}</span>/7
+      </td>
+      <td>
+        <span style="font-weight:700">${r.subjDone}</span>/${r.subjTotal}
+        <div class="progress-bar" style="margin-top:3px;width:80px"><div class="progress-fill ${r.subjTotal>0&&r.subjDone/r.subjTotal>=0.7?'green':r.subjDone/r.subjTotal>=0.4?'gold':'red'}" style="width:${r.subjTotal>0?Math.round(r.subjDone/r.subjTotal*100):0}%"></div></div>
+      </td>
+      <td>
+        ${r.assignDone > 0 ? `<span class="badge badge-green">✅ ${r.assignDone}</span>` : ''}
+        ${r.assignPart > 0 ? `<span class="badge badge-gold">⚠️ ${r.assignPart}</span>` : ''}
+        ${r.assignDone === 0 && r.assignPart === 0 && r.daysReported > 0 ? '<span class="badge badge-red">❌ 0</span>' : ''}
+        ${r.daysReported === 0 ? '<span class="text-muted text-sm">—</span>' : ''}
+      </td>
+      <td><span style="font-weight:700;color:${r.avgObed>=7?'var(--green)':r.avgObed>=4?'var(--amber)':'var(--red)'}">${r.daysReported>0?r.avgObed+'/10':'—'}</span></td>
+      <td>
+        <span style="font-weight:700">${r.daysReported>0?r.avgScore+'%':'—'}</span>
+        ${r.daysReported>0?`<div class="progress-bar" style="margin-top:3px;width:80px"><div class="progress-fill ${r.avgScore>=70?'green':r.avgScore>=50?'gold':'red'}" style="width:${r.avgScore}%"></div></div>`:''}
+      </td>
+      <td>
+        ${r.daysReported>0?`<div class="grade-badge ${r.gCls}">${r.grade}</div>`:'<span class="text-muted">—</span>'}
+      </td>
+      <td style="font-size:12px;max-width:180px;color:var(--text-secondary)">${r.lastRec}</td>
+    </tr>
+  `).join('');
+
+  // Render recommendation engine and badges
+  renderRecommendationEngine(rows);
+  renderBadges(rows);
+}
+
+/* ============================================================
+   PARENT RECOMMENDATION ENGINE
+   ============================================================ */
+function renderRecommendationEngine(rows) {
+  const body = document.getElementById('recEngineBody');
+  if (!rows || !rows.length) {
+    body.innerHTML = '<div class="empty-state"><div class="empty-icon">🤖</div><h3>No data for recommendations</h3></div>';
+    return;
+  }
+
+  const recs = [];
+
+  rows.forEach(r => {
+    const { s, daysReported, avgScore, assignDone, avgObed, subjDone, subjTotal } = r;
+    if (daysReported === 0) {
+      recs.push({ type:'critical', icon:'🚨', title:`${s.name} — No Activity This Week`, body:`No study reports were submitted for ${s.name} this week. This is a serious red flag. <strong>Parent Action: Call ${s.parent} (${s.phone}) immediately</strong> and arrange a face-to-face accountability session. Implement punishment: ${s.punishment || 'Restrict play time and devices'}.` });
+    } else if (avgScore >= 85) {
+      recs.push({ type:'good', icon:'🏆', title:`${s.name} — Excellent Performance`, body:`${s.name} scored an average of ${avgScore}% this week — outstanding discipline. <strong>Parent Action: Reward this student!</strong> Suggested reward: ${s.reward || 'Pocket money bonus or special outing'}. Keep this momentum going with positive reinforcement.` });
+    } else if (avgScore < 40 && daysReported >= 2) {
+      recs.push({ type:'critical', icon:'🚨', title:`${s.name} — Critical Performance (${avgScore}%)`, body:`Despite showing up ${daysReported} days, ${s.name}'s average score is only ${avgScore}% — indicating minimal effort and poor engagement. <strong>Immediate Actions:</strong> (1) Restrict all non-academic activities. (2) Implement: ${s.punishment || 'phone restriction + extra assignments'}. (3) Sit with them personally during study time for the next 7 days.` });
+    } else if (avgScore < 55) {
+      recs.push({ type:'warning', icon:'⚠️', title:`${s.name} — Below Average (${avgScore}%)`, body:`${s.name} needs structured support. Weak subjects (${s.weak || 'unspecified'}) are dragging performance down. <strong>Parent Action:</strong> Review their timetable, ensure weak subjects get extra time, and consider enlisting a teacher or tutor for targeted help.` });
+    } else if (assignDone === 0 && daysReported >= 2) {
+      recs.push({ type:'warning', icon:'📝', title:`${s.name} — Assignment Avoidance Pattern`, body:`${s.name} studied for ${daysReported} days but completed zero assignments. This suggests passive study habits — reading without practice. <strong>Parent Action:</strong> Make assignment completion a non-negotiable condition before any play time or meals.` });
+    } else if (avgObed < 5 && daysReported >= 2) {
+      recs.push({ type:'warning', icon:'🔇', title:`${s.name} — Low Obedience Level (${avgObed}/10)`, body:`${s.name} is showing resistance and disobedience during study sessions. <strong>Parent Action:</strong> Have a serious family discussion about respect and discipline. Involve elders or community leaders if defiance continues. Document all incidents.` });
+    } else if (daysReported < 3) {
+      recs.push({ type:'warning', icon:'📅', title:`${s.name} — Inconsistent Attendance (${daysReported}/7 days)`, body:`${s.name} was only monitored ${daysReported} out of 7 days. Inconsistency breeds laziness. <strong>Parent Action:</strong> Ensure the elder/supervisor submits a report every single day without exception. No report = automatic punishment for the student.` });
+    } else {
+      recs.push({ type:'info', icon:'📈', title:`${s.name} — On Track (${avgScore}%)`, body:`${s.name} is performing adequately this week. To push them to the next level, encourage them to focus on weak subjects: ${s.weak || 'check timetable'}. Target position: ${s.targetPos}. Maintain consistent monitoring.` });
+    }
+  });
+
+  body.innerHTML = recs.map(r => `
+    <div class="rec-card rec-${r.type}">
+      <div class="rec-card-title">${r.icon} ${r.title}</div>
+      <div class="rec-card-body">${r.body}</div>
+    </div>
+  `).join('');
+}
+
+/* ============================================================
+   STUDENT ACHIEVEMENT BADGES
+   ============================================================ */
+const ALL_BADGES = [
+  { id:'consistent_7', icon:'🔥', name:'7-Day Streak',   desc:'Studied 7 days in a row' },
+  { id:'consistent_3', icon:'⚡', name:'3-Day Streak',   desc:'Studied 3 days straight' },
+  { id:'perfect_week', icon:'🌟', name:'Perfect Week',   desc:'100% subjects all 7 days' },
+  { id:'assign_champ', icon:'📝', name:'Assignment Hero',desc:'All assignments done this week' },
+  { id:'obedience_10', icon:'🎖️', name:'Star Pupil',     desc:'Obedience 9-10 multiple days' },
+  { id:'top_scorer',   icon:'🏆', name:'Top Scorer',     desc:'Ranked #1 in seriousness' },
+  { id:'comeback',     icon:'💪', name:'Comeback Kid',   desc:'Improved 20%+ from last week' },
+  { id:'scholar',      icon:'🎓', name:'Scholar',        desc:'Score above 85% for 2+ weeks' },
+];
+
+function renderBadges(rows) {
+  const body = document.getElementById('badgesBody');
+  if (!rows || !rows.length) return;
+  const ranked = rows.slice().sort((a,b) => b.avgScore - a.avgScore);
+
+  const html = rows.map((r, idx) => {
+    const earned = [];
+    const { s, daysReported, avgScore, assignDone, avgObed, subjDone, subjTotal } = r;
+    const rpts = reports.filter(rp => rp.sid === s.id);
+    const { streak } = calcScore(s.id);
+
+    if (streak >= 7) earned.push('consistent_7');
+    if (streak >= 3) earned.push('consistent_3');
+    if (subjTotal > 0 && subjDone === subjTotal && daysReported === 7) earned.push('perfect_week');
+    if (daysReported >= 3 && assignDone === daysReported) earned.push('assign_champ');
+    if (daysReported >= 3 && avgObed >= 8) earned.push('obedience_10');
+    if (ranked[0]?.s.id === s.id && daysReported > 0) earned.push('top_scorer');
+    if (avgScore >= 85 && rpts.length >= 14) earned.push('scholar');
+
+    const initials = s.name.split(' ').map(w=>w[0]).slice(0,2).join('');
+    const aColors = ['gold','blue','green','red','purple','orange'];
+    const aColor = aColors[Math.abs(s.id.charCodeAt(s.id.length-1) - 48) % aColors.length];
+
+    return `<div style="margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border)">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+        <div class="avatar ${aColor}" style="width:40px;height:40px;font-size:14px">${initials}</div>
+        <div>
+          <strong style="font-size:14px">${s.name}</strong>
+          <div style="font-size:12px;color:var(--text-muted)">${s.class} • Score: ${daysReported>0?avgScore+'%':'No data'}</div>
+        </div>
+        <div style="margin-left:auto;font-size:13px;color:var(--text-muted)">${earned.length} / ${ALL_BADGES.length} badges</div>
+      </div>
+      <div class="badge-grid">
+        ${ALL_BADGES.map(b => {
+          const isEarned = earned.includes(b.id);
+          return `<div class="achievement-badge ${isEarned?'earned':'locked'}" title="${b.desc}">
+            <div class="badge-icon">${b.icon}</div>
+            <div class="badge-name">${b.name}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('');
+  body.innerHTML = html;
+}
+
+/* ============================================================
+   WEEKLY PDF DOWNLOAD (full detailed PDF)
+   ============================================================ */
+function downloadWeeklyPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const { monday, sunday } = getWeekRange(currentWeekOffset);
+
+  // Header
+  doc.setFillColor(10, 22, 40); doc.rect(0, 0, 210, 40, 'F');
+  doc.setTextColor(200, 168, 75); doc.setFontSize(16);
+  doc.text('ParentWatch Pro — Weekly Performance Report', 15, 18);
+  doc.setTextColor(255, 255, 255); doc.setFontSize(10);
+  doc.text(`Week: ${formatDateDisplay(monday)} — ${formatDateDisplay(sunday)}`, 15, 28);
+  doc.text(`Generated: ${new Date().toLocaleString()}`, 15, 35);
+
+  let y = 52;
+  doc.setTextColor(0, 0, 0); doc.setFontSize(11);
+  doc.text('Student Performance Summary:', 15, y); y += 10;
+
+  const weekDates = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(monday); d.setDate(monday.getDate() + i);
+    weekDates.push(formatDate(d));
+  }
+
+  students.forEach(s => {
+    const rpts = reports.filter(r => r.sid === s.id && weekDates.includes(r.date));
+    const days = rpts.length;
+    const subj = rpts.reduce((n,r) => n+(r.s1==='Yes'?1:0)+(r.s2==='Yes'?1:0)+(r.s3==='Yes'?1:0), 0);
+    const assign = rpts.filter(r=>r.assign==='Yes').length;
+    const scores = rpts.map(r => Math.min(100, Math.round(((r.s1==='Yes'?10:0)+(r.s2==='Yes'?10:0)+(r.s3==='Yes'?10:0)+(r.assign==='Yes'?15:7)+(parseInt(r.obedience)||5)*2+(parseInt(r.concentration)||5)*2)/0.95)));
+    const avg = scores.length ? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length) : 0;
+    const { grade } = scoreToGrade(avg);
+
+    if (y > 270) { doc.addPage(); y = 20; }
+    doc.setFontSize(10);
+    doc.text(`${s.name} (${s.id}) — ${s.class}`, 15, y);
+    doc.text(`Days: ${days}/7 | Subjects: ${subj}/${days*3} | Assign: ${assign} | Avg: ${avg>0?avg+'%':'N/A'} | Grade: ${days>0?grade:'—'}`, 20, y + 6);
+    y += 15;
+  });
+
+  doc.setFontSize(8); doc.setTextColor(100, 100, 100);
+  doc.text('© 2026 AMA Global Inc. All Rights Reserved.', 15, 285);
+  doc.save(`Weekly_Report_${formatDate(monday)}.pdf`);
+  showToast('Weekly PDF downloaded!', 'success');
+}
+
+/* ============================================================
+   SETTINGS FUNCTIONS
+   ============================================================ */
+function loadSettingsPage() {
+  document.getElementById('cfg-students-url').value = localStorage.getItem('pwp_students_url') || CONFIG.STUDENTS_CSV;
+  document.getElementById('cfg-reports-url').value  = localStorage.getItem('pwp_reports_url')  || CONFIG.REPORTS_CSV;
+  document.getElementById('cfg-student-count').textContent = students.length;
+  document.getElementById('cfg-report-count').textContent  = reports.length;
+  document.getElementById('cfg-local-count').textContent   = localReports.length;
+
+  // Calculate cache size
+  let size = 0;
+  try {
+    for (let k in localStorage) {
+      if (k.startsWith('pwp_')) size += (localStorage.getItem(k) || '').length;
+    }
+  } catch {}
+  document.getElementById('cfg-cache-size').textContent = Math.round(size / 1024) + 'KB';
+
+  // Theme buttons
+  document.getElementById('lightBtn').style.borderColor = currentTheme === 'light' ? 'var(--gold)' : 'var(--border)';
+  document.getElementById('darkBtn').style.borderColor  = currentTheme === 'dark'  ? 'var(--gold)' : 'var(--border)';
+}
+
+function saveSheetURL(type) {
+  const url = document.getElementById(`cfg-${type}-url`).value.trim();
+  if (!url) return;
+  if (type === 'students') { localStorage.setItem('pwp_students_url', url); CONFIG.STUDENTS_CSV = url; }
+  else                     { localStorage.setItem('pwp_reports_url',  url); CONFIG.REPORTS_CSV  = url; }
+  showToast(`${type === 'students' ? 'Students' : 'Reports'} URL saved!`, 'success');
+}
+
+async function testSheetConnection(type) {
+  const url = document.getElementById(`cfg-${type}-url`).value.trim();
+  const statusEl = document.getElementById(`${type}-conn-status`);
+  if (!url) { statusEl.innerHTML = '<span class="connection-status conn-err">❌ No URL entered</span>'; return; }
+  statusEl.innerHTML = '<span class="connection-status conn-idle">⏳ Testing...</span>';
+  try {
+    const res = await fetch(url);
+    if (res.ok) {
+      const text = await res.text();
+      const lines = text.trim().split('\n').length;
+      statusEl.innerHTML = `<span class="connection-status conn-ok">✅ Connected — ${lines} rows found</span>`;
+    } else {
+      throw new Error('HTTP ' + res.status);
+    }
+  } catch(e) {
+    statusEl.innerHTML = `<span class="connection-status conn-err">❌ Failed: ${e.message} — Check URL or CORS settings</span>`;
+  }
+}
+
+async function applySheetURLs() {
+  saveSheetURL('students');
+  saveSheetURL('reports');
+  const msgEl = document.getElementById('settings-apply-msg');
+  msgEl.innerHTML = '<div class="alert alert-blue"><span class="alert-icon">⏳</span> Reloading data from Google Sheets...</div>';
+  msgEl.style.display = 'block';
+  await refreshData();
+  loadSettingsPage();
+  msgEl.innerHTML = '<div class="alert alert-green"><span class="alert-icon">✅</span> Data reloaded successfully!</div>';
+  setTimeout(() => { msgEl.style.display = 'none'; }, 4000);
+}
+
+function clearAllCache() {
+  if (!confirm('Clear all cached data? The app will reload with sample data.')) return;
+  const keys = Object.keys(localStorage).filter(k => k.startsWith('pwp_'));
+  keys.forEach(k => localStorage.removeItem(k));
+  students = [...SAMPLE_STUDENTS];
+  reports  = [...SAMPLE_REPORTS];
+  localReports = [];
+  renderAll();
+  loadSettingsPage();
+  showToast('All cache cleared!', 'success');
+  const el = document.getElementById('danger-msg');
+  el.innerHTML = '<div class="alert alert-green"><span class="alert-icon">✅</span> All app data cleared. Sample data reloaded.</div>';
+  el.style.display = 'block';
+  setTimeout(() => { el.style.display = 'none'; }, 4000);
+}
+
+function clearLocalReports() {
+  if (!confirm('Delete all locally submitted reports? This cannot be undone.')) return;
+  localStorage.removeItem('pwp_local_reports');
+  localReports = [];
+  reports = reports.filter(r => !r._local);
+  renderAll();
+  loadSettingsPage();
+  showToast('Local reports deleted!', 'success');
+}
+
+function loadSampleData() {
+  students = [...SAMPLE_STUDENTS];
+  reports  = [...SAMPLE_REPORTS, ...localReports];
+  renderAll();
+  loadSettingsPage();
+  showToast('Sample data loaded!', 'success');
+}
+
+function setThemeFromSettings(theme) {
+  currentTheme = theme;
+  applyTheme(theme);
+  localStorage.setItem('pwp_theme', theme);
+  document.getElementById('lightBtn').style.borderColor = theme === 'light' ? 'var(--gold)' : 'var(--border)';
+  document.getElementById('darkBtn').style.borderColor  = theme === 'dark'  ? 'var(--gold)' : 'var(--border)';
+}
+
+function saveRefreshInterval() {
+  const val = parseInt(document.getElementById('cfg-refresh').value);
+  localStorage.setItem('pwp_refresh_interval', val);
+  if (window._autoRefreshTimer) clearInterval(window._autoRefreshTimer);
+  if (val > 0) {
+    window._autoRefreshTimer = setInterval(() => { refreshData(); }, val);
+  }
+  showToast('Auto-refresh updated!', 'success');
+}
+
+function saveDefaultPage() {
+  localStorage.setItem('pwp_default_page', document.getElementById('cfg-default-page').value);
+  showToast('Default page saved!', 'success');
+}
+
+function exportAllData() {
+  const data = { students, reports, localReports, exportedAt: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = `ParentWatchPro_Export_${today()}.json`;
+  a.click(); URL.revokeObjectURL(url);
+  showToast('Data exported!', 'success');
+}
+
+/* ============================================================
+   ENHANCED STUDENT PDF (with full report table)
+   ============================================================ */
+function downloadStudentFullPDF(sid) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const s = students.find(x => x.id === sid);
+  if (!s) return;
+  const { score, status, label, streak } = calcScore(sid);
+  const sReports = reports.filter(r => r.sid === sid);
+
+  // Cover header
+  doc.setFillColor(10, 22, 40); doc.rect(0, 0, 210, 45, 'F');
+  doc.setTextColor(200, 168, 75); doc.setFontSize(20); doc.text('ParentWatch Pro', 15, 20);
+  doc.setTextColor(255,255,255); doc.setFontSize(12); doc.text('Comprehensive Student Performance Report', 15, 32);
+  doc.setFontSize(9); doc.text(`Generated: ${new Date().toLocaleString()}`, 15, 41);
+
+  // Student info block
+  doc.setFillColor(240, 242, 247); doc.rect(10, 50, 190, 55, 'F');
+  doc.setTextColor(10,22,40); doc.setFontSize(14); doc.text(s.name, 15, 62);
+  doc.setFontSize(10);
+  doc.text(`Student ID: ${s.id}`, 15, 70);
+  doc.text(`Class: ${s.class}  |  Level: ${s.level}`, 15, 77);
+  doc.text(`Age: ${s.age}  |  Gender: ${s.gender}`, 15, 84);
+  doc.text(`Parent: ${s.parent}  |  Phone: ${s.phone}`, 15, 91);
+  doc.text(`Address: ${s.address}`, 15, 98);
+
+  // Score box
+  doc.setFillColor(200, 168, 75); doc.rect(145, 52, 55, 50, 'F');
+  doc.setTextColor(10,22,40); doc.setFontSize(28); doc.text(`${score}%`, 157, 75);
+  doc.setFontSize(10); doc.text(label, 157, 85);
+  doc.setFontSize(9); doc.text(`🔥 ${streak} day streak`, 154, 95);
+
+  // Academic info
+  let y = 115;
+  doc.setTextColor(0,0,0); doc.setFontSize(11); doc.text('Academic Profile:', 15, y); y += 8;
+  doc.setFontSize(9);
+  doc.text(`Previous Position: ${s.prevPos}  |  Target Position: ${s.targetPos}`, 15, y); y += 7;
+  doc.text(`Weak Subjects: ${s.weak || 'None'}`, 15, y); y += 7;
+  doc.text(`Strong Subjects: ${s.strong || 'None'}`, 15, y); y += 7;
+  doc.text(`Daily Study Time: ${s.studyTime}  |  Total Subjects: ${s.totalSubjects}`, 15, y); y += 10;
+
+  doc.setFontSize(11); doc.text('Discipline System:', 15, y); y += 8;
+  doc.setFontSize(9);
+  doc.text(`Punishment Rules: ${s.punishment || 'N/A'}`, 15, y); y += 7;
+  doc.text(`Reward Goals: ${s.reward || 'N/A'}`, 15, y); y += 12;
+
+  // Reports table
+  if (sReports.length) {
+    doc.setFontSize(11); doc.text(`Daily Reports (${sReports.length} total):`, 15, y); y += 8;
+    // Table header
+    doc.setFillColor(10,22,40);
+    doc.rect(10, y, 190, 8, 'F');
+    doc.setTextColor(200,168,75); doc.setFontSize(8);
+    doc.text('Date', 13, y+5.5);
+    doc.text('Subj1', 38, y+5.5);
+    doc.text('Subj2', 63, y+5.5);
+    doc.text('Assign', 88, y+5.5);
+    doc.text('Behavior', 108, y+5.5);
+    doc.text('Obed', 140, y+5.5);
+    doc.text('Conc', 158, y+5.5);
+    doc.text('Score', 177, y+5.5);
+    y += 10;
+
+    doc.setTextColor(0,0,0);
+    sReports.slice(-20).forEach((r, i) => {
+      if (y > 270) { doc.addPage(); y = 20; }
+      if (i % 2 === 0) { doc.setFillColor(248,249,252); doc.rect(10, y-2, 190, 8, 'F'); }
+      doc.setFontSize(7.5);
+      const sc = Math.min(100, Math.round(((r.s1==='Yes'?10:0)+(r.s2==='Yes'?10:0)+(r.s3==='Yes'?10:0)+(r.assign==='Yes'?15:r.assign==='Partial'?7:0)+(parseInt(r.obedience)||5)*2+(parseInt(r.concentration)||5)*2)/0.95));
+      doc.text(r.date||'—', 13, y+4);
+      doc.text((r.s1==='Yes'?'✓':'✗')+' '+(r.subj1||'').substring(0,10), 38, y+4);
+      doc.text((r.s2==='Yes'?'✓':'✗')+' '+(r.subj2||'').substring(0,10), 63, y+4);
+      doc.text(r.assign==='Yes'?'Done':r.assign==='Partial'?'Part':'No', 88, y+4);
+      doc.text((r.behavior||'—').substring(0,10), 108, y+4);
+      doc.text((r.obedience||'—')+'/10', 140, y+4);
+      doc.text((r.concentration||'—')+'/10', 158, y+4);
+      doc.text(sc+'%', 177, y+4);
+      y += 8;
+    });
+  }
+
+  // Footer
+  doc.setFontSize(8); doc.setTextColor(150,150,150);
+  const pageCount = doc.internal.getNumberOfPages();
+  for (let i = 1; i <= pageCount; i++) {
+    doc.setPage(i);
+    doc.text('© 2026 AMA Global Inc. All Rights Reserved.', 15, 290);
+    doc.text(`Page ${i} of ${pageCount}`, 175, 290);
+  }
+
+  doc.save(`${s.name.replace(/\s+/g,'_')}_Full_Report_${today()}.pdf`);
+  showToast('Full report PDF downloaded!', 'success');
+}
+
+/* ============================================================
+   OVERRIDE renderAll to include weekly + settings init
+   ============================================================ */
+const _originalRenderAll = renderAll;
+// Patch renderAll to also update weekly when on that page
+function renderAll() {
+  renderHomeStats();
+  renderHomeStudents();
+  renderDashboard();
+  renderStudentsPage();
+  renderAlertsPage();
+  renderAnalytics();
+  populateTTDropdown();
+  populateAnalyticsDropdown();
+  renderRecentReports();
+  updateRankings();
+  updateNotifications();
+  renderWeeklyReport();
+}
+
+/* ============================================================
+   OVERRIDE showPage to handle weekly + settings
+   ============================================================ */
+const _origShowPage = showPage;
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name)?.classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(b => {
+    if (b.getAttribute('onclick')?.includes(`'${name}'`)) b.classList.add('active');
+  });
+  window.scrollTo(0, 0);
+
+  if (name === 'analytics') setTimeout(() => renderAnalytics(), 100);
+  if (name === 'dashboard')  setTimeout(() => { renderStatusChart(); renderWeeklyChart(); }, 100);
+  if (name === 'weekly')     { renderWeeklyReport(); }
+  if (name === 'settings')   { loadSettingsPage(); }
+}
+
+/* ============================================================
+   AUTO-REFRESH SETUP
+   ============================================================ */
+const savedInterval = parseInt(localStorage.getItem('pwp_refresh_interval') || '300000');
+if (savedInterval > 0) {
+  window._autoRefreshTimer = setInterval(() => refreshData(), savedInterval);
+}
+
+/* ============================================================
+   DEFAULT PAGE ON LOAD
+   ============================================================ */
+const savedDefaultPage = localStorage.getItem('pwp_default_page') || 'home';
+// Applied after init in DOMContentLoaded — the loading screen hides this anyway
+</script>
+</body>
+</html>
